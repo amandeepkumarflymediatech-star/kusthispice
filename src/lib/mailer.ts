@@ -225,37 +225,61 @@ export async function sendOrderStatusUpdateEmail(order: OrderRecord): Promise<vo
   });
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function sendContactNotificationEmails(payload: {
   name: string;
   email: string;
   phone?: string;
   subject: string;
   message: string;
-}): Promise<void> {
-  await sendMailSafe({
-    to: payload.email,
-    subject: `We received your message: ${payload.subject} | Kusthi Spice`,
-    html: wrapEmailLayout(
-      `Thanks for Reaching Out, ${payload.name}`,
-      `<p>We have received your inquiry regarding <strong>${payload.subject}</strong>. Our spice care team will reply within 24 hours.</p>
-       <blockquote style="background:#FAF7F0;padding:12px 16px;border-left:3px solid #D4A24C;margin:16px 0;">${payload.message}</blockquote>`
-    ),
-  });
+}): Promise<{ customerSent: boolean; adminSent: boolean; error?: string }> {
+  const safeName = escapeHtml(payload.name);
+  const safeEmail = escapeHtml(payload.email);
+  const safePhone = escapeHtml(payload.phone || "N/A");
+  const safeSubject = escapeHtml(payload.subject);
+  const safeMessage = escapeHtml(payload.message).replace(/\r?\n/g, "<br/>");
 
-  if (process.env.ADMIN_NOTIFY_EMAIL) {
-    await sendMailSafe({
-      to: process.env.ADMIN_NOTIFY_EMAIL,
-      replyTo: payload.email,
-      subject: `[Contact Inquiry] ${payload.subject} - ${payload.name}`,
+  const adminRecipient = process.env.ADMIN_NOTIFY_EMAIL || process.env.SMTP_USER;
+
+  const [customerResult, adminResult] = await Promise.all([
+    sendMailSafe({
+      to: payload.email,
+      subject: `We received your message: ${payload.subject} | Kusthi Spice`,
       html: wrapEmailLayout(
-        `New Contact Inquiry`,
-        `<p><strong>From:</strong> ${payload.name} (${payload.email})</p>
-         <p><strong>Phone:</strong> ${payload.phone || "N/A"}</p>
-         <p><strong>Subject:</strong> ${payload.subject}</p>
-         <p>${payload.message}</p>`
+        `Thanks for Reaching Out, ${safeName}`,
+        `<p>We have received your inquiry regarding <strong>${safeSubject}</strong>. Our spice care team will reply within 24 hours.</p>
+         <blockquote style="background:#FAF7F0;padding:12px 16px;border-left:3px solid #D4A24C;margin:16px 0;">${safeMessage}</blockquote>`
       ),
-    });
-  }
+    }),
+    adminRecipient
+      ? sendMailSafe({
+          to: adminRecipient,
+          replyTo: payload.email,
+          subject: `[Contact Inquiry] ${payload.subject} - ${payload.name}`,
+          html: wrapEmailLayout(
+            `New Contact Inquiry`,
+            `<p><strong>From:</strong> ${safeName} (${safeEmail})</p>
+             <p><strong>Phone:</strong> ${safePhone}</p>
+             <p><strong>Subject:</strong> ${safeSubject}</p>
+             <div style="background:#FAF7F0;padding:12px 16px;border-left:3px solid #D4A24C;margin:16px 0;">${safeMessage}</div>`
+          ),
+        })
+      : Promise.resolve<{ sent: boolean; skipped?: boolean; error?: string }>({ sent: false }),
+  ]);
+
+  return {
+    customerSent: customerResult.sent,
+    adminSent: adminResult.sent,
+    error: adminResult.error || customerResult.error,
+  };
 }
 
 export async function sendNewsletterWelcomeEmail(

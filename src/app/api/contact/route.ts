@@ -29,13 +29,24 @@ export async function POST(req: NextRequest) {
       [name.trim(), email.trim(), phone?.trim() || null, subject.trim(), message.trim()]
     );
 
-    await sendContactNotificationEmails({
+    const mailResult = await sendContactNotificationEmails({
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim(),
       subject: subject.trim(),
       message: message.trim(),
     });
+
+    if (mailResult.error && !mailResult.adminSent && !mailResult.customerSent) {
+      return NextResponse.json({
+        ok: true,
+        emailWarning: mailResult.error,
+        message:
+          "Your inquiry was saved to our desk, though email delivery had an issue (" +
+          mailResult.error +
+          ").",
+      });
+    }
 
     return NextResponse.json({
       ok: true,
