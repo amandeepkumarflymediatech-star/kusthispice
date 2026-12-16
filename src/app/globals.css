@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --font-serif: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg-cream: #fcfaf5;
+  --bg-sand: #f5f0e5;
+  --surface: #fffefa;
+  --forest: #17382a;
+  --forest-deep: #102a20;
+  --gold: #e3b967;
+  --gold-dark: #a77a3f;
+  --spice: #8a5c2e;
+  --ink: #17382a;
+  --muted: #766d5d;
+  --border: #e5dcc9;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fcfaf5;
+  color: #17382a;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.btn-primary {
+  background-color: #17382a;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover {
+  background-color: #28543e;
+}
+
+.btn-gold {
+  background-color: #e3b967;
+  color: #17382a;
+  transition: all 0.2s ease;
+}
+.btn-gold:hover {
+  background-color: #f0d18d;
+}
