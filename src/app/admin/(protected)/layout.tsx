@@ -1,13 +1,17 @@
 import { redirect } from "next/navigation";
-import { AdminDashboardClient } from "@/components/AdminDashboardClient";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+export default async function AdminProtectedLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const session = await getAdminSession();
   if (!session) {
     redirect("/admin/login");
   }
-  return <AdminDashboardClient admin={session} />;
+  return <AdminShell admin={session}>{children}</AdminShell>;
 }
