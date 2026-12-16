@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { MailCheck, Plus, Trash2 } from "lucide-react";
+import { AdminPagination, usePagination } from "./AdminPagination";
 import type { Banner, Category, Coupon, Testimonial } from "@/lib/types";
 
 export function AdminSettingsTab({ mode }: { mode: "settings" | "categories" | "marketing" | "messages" }) {
@@ -16,6 +17,7 @@ function CategoriesManager() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [desc, setDesc] = useState("");
+  const catsPager = usePagination(cats, 8);
 
   async function load() {
     const res = await fetch("/api/admin/categories");
@@ -77,18 +79,28 @@ function CategoriesManager() {
         </button>
       </form>
 
-      <div className="bg-white rounded-2xl border border-[#E4DCCB] divide-y divide-[#F2ECE0]">
-        {cats.map((c) => (
-          <div key={c.id} className="p-4 flex items-center justify-between">
-            <div>
-              <div className="font-bold text-sm text-[#143322]">{c.name}</div>
-              <div className="text-xs text-[#5A665E]">/{c.slug} · {c.product_count ?? 0} products</div>
+      <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+        <div className="divide-y divide-[#F2ECE0]">
+          {catsPager.pagedItems.map((c) => (
+            <div key={c.id} className="p-4 flex items-center justify-between">
+              <div>
+                <div className="font-bold text-sm text-[#143322]">{c.name}</div>
+                <div className="text-xs text-[#5A665E]">/{c.slug} · {c.product_count ?? 0} products</div>
+              </div>
+              <button type="button" onClick={() => removeCategory(c.id)} className="text-xs text-[#C65328] font-bold inline-flex items-center gap-1">
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </button>
             </div>
-            <button type="button" onClick={() => removeCategory(c.id)} className="text-xs text-[#C65328] font-bold inline-flex items-center gap-1">
-              <Trash2 className="w-3.5 h-3.5" /> Delete
-            </button>
-          </div>
-        ))}
+          ))}
+        </div>
+        <AdminPagination
+          page={catsPager.page}
+          totalPages={catsPager.totalPages}
+          totalItems={catsPager.totalItems}
+          pageSize={catsPager.pageSize}
+          onPageChange={catsPager.setPage}
+          onPageSizeChange={catsPager.setPageSize}
+        />
       </div>
     </div>
   );
@@ -103,6 +115,10 @@ function MarketingManager() {
   const [bannerSub, setBannerSub] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [couponVal, setCouponVal] = useState(10);
+
+  const bannersPager = usePagination(banners, 5);
+  const couponsPager = usePagination(coupons, 5);
+  const testimonialsPager = usePagination(testimonials, 5);
 
   async function load() {
     const res = await fetch("/api/admin/marketing");
@@ -158,16 +174,26 @@ function MarketingManager() {
           <input placeholder="Banner Subtitle" value={bannerSub} onChange={(e) => setBannerSub(e.target.value)} className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-sm" />
           <button type="submit" className="px-4 py-2 rounded-full btn-primary text-xs font-bold">Add Hero Slide</button>
         </form>
-        <div className="bg-white rounded-2xl border border-[#E4DCCB] divide-y divide-[#F2ECE0]">
-          {banners.map((b) => (
-            <div key={b.id} className="p-4 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-sm text-[#143322]">{b.title}</div>
-                <div className="text-xs text-[#5A665E]">{b.subtitle}</div>
+        <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+          <div className="divide-y divide-[#F2ECE0]">
+            {bannersPager.pagedItems.map((b) => (
+              <div key={b.id} className="p-4 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-sm text-[#143322]">{b.title}</div>
+                  <div className="text-xs text-[#5A665E]">{b.subtitle}</div>
+                </div>
+                <button type="button" onClick={() => del("banner", b.id)} className="text-xs text-[#C65328] font-bold">Delete</button>
               </div>
-              <button type="button" onClick={() => del("banner", b.id)} className="text-xs text-[#C65328] font-bold">Delete</button>
-            </div>
-          ))}
+            ))}
+          </div>
+          <AdminPagination
+            page={bannersPager.page}
+            totalPages={bannersPager.totalPages}
+            totalItems={bannersPager.totalItems}
+            pageSize={bannersPager.pageSize}
+            onPageChange={bannersPager.setPage}
+            onPageSizeChange={bannersPager.setPageSize}
+          />
         </div>
       </div>
 
@@ -178,28 +204,48 @@ function MarketingManager() {
           <input type="number" required placeholder="% Discount" value={couponVal} onChange={(e) => setCouponVal(Number(e.target.value))} className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-sm" />
           <button type="submit" className="px-4 py-2 rounded-full btn-primary text-xs font-bold">Create Coupon</button>
         </form>
-        <div className="bg-white rounded-2xl border border-[#E4DCCB] divide-y divide-[#F2ECE0]">
-          {coupons.map((c) => (
-            <div key={c.id} className="p-4 flex items-center justify-between text-sm">
-              <span><strong>{c.code}</strong> · {c.discount_value}{c.discount_type === "percent" ? "%" : "₹"} off</span>
-              <button type="button" onClick={() => del("coupon", c.id)} className="text-xs text-[#C65328] font-bold">Delete</button>
-            </div>
-          ))}
+        <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+          <div className="divide-y divide-[#F2ECE0]">
+            {couponsPager.pagedItems.map((c) => (
+              <div key={c.id} className="p-4 flex items-center justify-between text-sm">
+                <span><strong>{c.code}</strong> · {c.discount_value}{c.discount_type === "percent" ? "%" : "₹"} off</span>
+                <button type="button" onClick={() => del("coupon", c.id)} className="text-xs text-[#C65328] font-bold">Delete</button>
+              </div>
+            ))}
+          </div>
+          <AdminPagination
+            page={couponsPager.page}
+            totalPages={couponsPager.totalPages}
+            totalItems={couponsPager.totalItems}
+            pageSize={couponsPager.pageSize}
+            onPageChange={couponsPager.setPage}
+            onPageSizeChange={couponsPager.setPageSize}
+          />
         </div>
       </div>
 
       <div className="space-y-3">
         <h2 className="font-serif-display text-2xl font-bold text-[#143322]">Testimonials ({testimonials.length})</h2>
-        <div className="bg-white rounded-2xl border border-[#E4DCCB] divide-y divide-[#F2ECE0]">
-          {testimonials.map((t) => (
-            <div key={t.id} className="p-4 flex items-center justify-between gap-4 text-sm">
-              <div>
-                <div className="font-bold text-[#143322]">{t.customer_name}</div>
-                <div className="text-xs text-[#5A665E]">{t.quote}</div>
+        <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+          <div className="divide-y divide-[#F2ECE0]">
+            {testimonialsPager.pagedItems.map((t) => (
+              <div key={t.id} className="p-4 flex items-center justify-between gap-4 text-sm">
+                <div>
+                  <div className="font-bold text-[#143322]">{t.customer_name}</div>
+                  <div className="text-xs text-[#5A665E]">{t.quote}</div>
+                </div>
+                <button type="button" onClick={() => del("testimonial", t.id)} className="text-xs text-[#C65328] font-bold shrink-0">Delete</button>
               </div>
-              <button type="button" onClick={() => del("testimonial", t.id)} className="text-xs text-[#C65328] font-bold shrink-0">Delete</button>
-            </div>
-          ))}
+            ))}
+          </div>
+          <AdminPagination
+            page={testimonialsPager.page}
+            totalPages={testimonialsPager.totalPages}
+            totalItems={testimonialsPager.totalItems}
+            pageSize={testimonialsPager.pageSize}
+            onPageChange={testimonialsPager.setPage}
+            onPageSizeChange={testimonialsPager.setPageSize}
+          />
         </div>
       </div>
     </div>
@@ -209,6 +255,9 @@ function MarketingManager() {
 function MessagesManager() {
   const [messages, setMessages] = useState<Array<{ id: number; name: string; email: string; subject: string; message: string; status: string }>>([]);
   const [subscribers, setSubscribers] = useState<Array<{ id: number; email: string; created_at: string }>>([]);
+
+  const messagesPager = usePagination(messages, 5);
+  const subsPager = usePagination(subscribers, 8);
 
   async function load() {
     const res = await fetch("/api/admin/messages");
@@ -236,7 +285,7 @@ function MessagesManager() {
           Contact Inquiries ({messages.length})
         </h2>
         <div className="space-y-3">
-          {messages.map((m) => (
+          {messagesPager.pagedItems.map((m) => (
             <div key={m.id} className="bg-white rounded-2xl border border-[#E4DCCB] p-5 space-y-2">
               <div className="flex justify-between items-center">
                 <div className="font-bold text-sm text-[#143322]">{m.subject} — {m.name} ({m.email})</div>
@@ -254,6 +303,18 @@ function MessagesManager() {
             </div>
           ))}
           {messages.length === 0 && <p className="text-sm text-[#5A665E]">No inquiries yet.</p>}
+          {messages.length > 0 && (
+            <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+              <AdminPagination
+                page={messagesPager.page}
+                totalPages={messagesPager.totalPages}
+                totalItems={messagesPager.totalItems}
+                pageSize={messagesPager.pageSize}
+                onPageChange={messagesPager.setPage}
+                onPageSizeChange={messagesPager.setPageSize}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -261,11 +322,21 @@ function MessagesManager() {
         <h2 className="font-serif-display text-2xl font-bold text-[#143322] mb-3">
           Newsletter Subscribers ({subscribers.length})
         </h2>
-        <div className="bg-white rounded-2xl border border-[#E4DCCB] divide-y divide-[#F2ECE0]">
-          {subscribers.map((s) => (
-            <div key={s.id} className="p-3.5 text-sm text-[#143322]">{s.email}</div>
-          ))}
-          {subscribers.length === 0 && <p className="p-4 text-sm text-[#5A665E]">No subscribers yet.</p>}
+        <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+          <div className="divide-y divide-[#F2ECE0]">
+            {subsPager.pagedItems.map((s) => (
+              <div key={s.id} className="p-3.5 text-sm text-[#143322]">{s.email}</div>
+            ))}
+            {subscribers.length === 0 && <p className="p-4 text-sm text-[#5A665E]">No subscribers yet.</p>}
+          </div>
+          <AdminPagination
+            page={subsPager.page}
+            totalPages={subsPager.totalPages}
+            totalItems={subsPager.totalItems}
+            pageSize={subsPager.pageSize}
+            onPageChange={subsPager.setPage}
+            onPageSizeChange={subsPager.setPageSize}
+          />
         </div>
       </div>
     </div>
@@ -277,6 +348,7 @@ function SettingsSeoManager() {
   const [seoPages, setSeoPages] = useState<Array<{ route_path: string; page_title: string; meta_description: string; meta_keywords: string }>>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [smtpResult, setSmtpResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const seoPager = usePagination(seoPages, 5);
 
   useEffect(() => {
     fetch("/api/admin/settings")
@@ -353,43 +425,56 @@ function SettingsSeoManager() {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E4DCCB] p-6 space-y-4">
-        <h3 className="font-serif-display text-xl font-bold text-[#143322]">Per-Route Dynamic SEO Overrides</h3>
-        {seoPages.map((sp, idx) => (
-          <div key={sp.route_path} className="grid grid-cols-1 sm:grid-cols-4 gap-3 pb-3 border-b border-[#F2ECE0]">
-            <input value={sp.route_path} disabled className="px-3 py-2 rounded-xl bg-[#FAF7F0] text-xs font-bold" />
-            <input
-              value={sp.page_title || ""}
-              onChange={(e) => {
-                const next = [...seoPages];
-                next[idx] = { ...sp, page_title: e.target.value };
-                setSeoPages(next);
-              }}
-              placeholder="Page Title"
-              className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
-            />
-            <input
-              value={sp.meta_description || ""}
-              onChange={(e) => {
-                const next = [...seoPages];
-                next[idx] = { ...sp, meta_description: e.target.value };
-                setSeoPages(next);
-              }}
-              placeholder="Meta Description"
-              className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
-            />
-            <input
-              value={sp.meta_keywords || ""}
-              onChange={(e) => {
-                const next = [...seoPages];
-                next[idx] = { ...sp, meta_keywords: e.target.value };
-                setSeoPages(next);
-              }}
-              placeholder="Keywords"
-              className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
-            />
-          </div>
-        ))}
+      <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+        <div className="p-6 space-y-4">
+          <h3 className="font-serif-display text-xl font-bold text-[#143322]">Per-Route Dynamic SEO Overrides</h3>
+          {seoPager.pagedItems.map((sp) => {
+            const idx = seoPages.findIndex((x) => x.route_path === sp.route_path);
+            return (
+              <div key={sp.route_path} className="grid grid-cols-1 sm:grid-cols-4 gap-3 pb-3 border-b border-[#F2ECE0]">
+                <input value={sp.route_path} disabled className="px-3 py-2 rounded-xl bg-[#FAF7F0] text-xs font-bold" />
+                <input
+                  value={sp.page_title || ""}
+                  onChange={(e) => {
+                    const next = [...seoPages];
+                    next[idx] = { ...sp, page_title: e.target.value };
+                    setSeoPages(next);
+                  }}
+                  placeholder="Page Title"
+                  className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
+                />
+                <input
+                  value={sp.meta_description || ""}
+                  onChange={(e) => {
+                    const next = [...seoPages];
+                    next[idx] = { ...sp, meta_description: e.target.value };
+                    setSeoPages(next);
+                  }}
+                  placeholder="Meta Description"
+                  className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
+                />
+                <input
+                  value={sp.meta_keywords || ""}
+                  onChange={(e) => {
+                    const next = [...seoPages];
+                    next[idx] = { ...sp, meta_keywords: e.target.value };
+                    setSeoPages(next);
+                  }}
+                  placeholder="Keywords"
+                  className="px-3 py-2 rounded-xl border border-[#E4DCCB] text-xs"
+                />
+              </div>
+            );
+          })}
+        </div>
+        <AdminPagination
+          page={seoPager.page}
+          totalPages={seoPager.totalPages}
+          totalItems={seoPager.totalItems}
+          pageSize={seoPager.pageSize}
+          onPageChange={seoPager.setPage}
+          onPageSizeChange={seoPager.setPageSize}
+        />
       </div>
 
       <button type="submit" className="px-7 py-3 rounded-full btn-primary text-sm font-bold">

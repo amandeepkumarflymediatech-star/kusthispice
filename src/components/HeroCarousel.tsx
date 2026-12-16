@@ -32,9 +32,8 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
       </div>
       <div className="relative order-1 lg:order-2">
         <div className="absolute -inset-3 rounded-[48%_48%_44%_44%] border border-[#D9B56C]/35 sm:-inset-5"/>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[48%_48%_44%_44%] bg-[#345643] sm:aspect-[1.18/1]">
-          <img key={active.id} src={active.image_url} alt={active.title} className="h-full w-full object-cover"/>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#17382A]/30 via-transparent to-transparent"/>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[48%_48%_44%_44%] bg-white p-6 sm:aspect-[1.18/1] sm:p-8">
+          <img key={active.id} src={active.image_url} alt={active.title} className="h-full w-full object-contain"/>
         </div>
         <div className="absolute -bottom-3 right-0 grid h-20 w-20 place-items-center rounded-full border border-[#D9B56C]/50 bg-[#17382A] text-center font-serif-display text-sm leading-4 text-[#E3B967] sm:-right-3 sm:h-24 sm:w-24">Pure<br/>by nature</div>
       </div>

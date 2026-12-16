@@ -83,6 +83,85 @@ export async function POST(req: NextRequest) {
   }
 }
 
+export async function PATCH(req: NextRequest) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
+  try {
+    const body = await req.json();
+    const id = Number(body.id);
+    if (!id) {
+      return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+    }
+
+    if (body.kind === "banner") {
+      const b = body.data;
+      await execute(
+        `UPDATE banners SET
+          title = ?, subtitle = ?, badge = ?, cta_label = ?, cta_href = ?,
+          image_url = ?, sort_order = ?, is_active = ?
+         WHERE id = ?`,
+        [
+          b.title,
+          b.subtitle || null,
+          b.badge || null,
+          b.cta_label || "Shop Now",
+          b.cta_href || "/shop",
+          b.image_url || "/images/hero-spices.svg",
+          Number(b.sort_order || 1),
+          b.is_active ? 1 : 0,
+          id,
+        ]
+      );
+    } else if (body.kind === "coupon") {
+      const c = body.data;
+      await execute(
+        `UPDATE coupons SET
+          code = UPPER(?), description = ?, discount_type = ?, discount_value = ?,
+          min_order_inr = ?, max_discount_inr = ?, is_active = ?
+         WHERE id = ?`,
+        [
+          c.code,
+          c.description || null,
+          c.discount_type || "percent",
+          Number(c.discount_value),
+          Number(c.min_order_inr || 0),
+          c.max_discount_inr ? Number(c.max_discount_inr) : null,
+          c.is_active ? 1 : 0,
+          id,
+        ]
+      );
+    } else if (body.kind === "testimonial") {
+      const t = body.data;
+      await execute(
+        `UPDATE testimonials SET
+          customer_name = ?, customer_role = ?, quote = ?, rating = ?,
+          product_name = ?, sort_order = ?, is_active = ?
+         WHERE id = ?`,
+        [
+          t.customer_name,
+          t.customer_role || null,
+          t.quote,
+          Number(t.rating || 5),
+          t.product_name || null,
+          Number(t.sort_order || 1),
+          t.is_active ? 1 : 0,
+          id,
+        ]
+      );
+    } else {
+      return NextResponse.json({ error: "Unknown marketing item kind" }, { status: 400 });
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update item" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;

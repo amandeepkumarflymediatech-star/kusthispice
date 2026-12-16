@@ -858,9 +858,9 @@ function OrderProgressCard({
         {(order.items || []).map((item) => (
           <div key={item.id} className="flex items-center gap-3 text-sm">
             <img
-              src={item.image_url || "/images/spice-jar-studio.svg"}
+              src={item.image_url || "/images/products/turmeric-powder.jpg"}
               alt={item.product_name}
-              className="w-11 h-11 rounded-md object-cover bg-[#F7F7F7] border border-[#E5E5E5] shrink-0"
+              className="w-11 h-11 rounded-md object-contain p-0.5 bg-white border border-[#E5E5E5] shrink-0"
             />
             <div className="flex-1 min-w-0">
               <div className="font-medium text-[#111111] truncate">

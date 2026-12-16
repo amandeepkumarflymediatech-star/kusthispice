@@ -1,11 +1,22 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { AdminPagination, usePagination } from "./AdminPagination";
 import type { OrderRecord } from "@/lib/types";
 
 export function AdminOrdersTab() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [msg, setMsg] = useState<string | null>(null);
+
+  const filtered = useMemo(
+    () =>
+      statusFilter === "all"
+        ? orders
+        : orders.filter((o) => o.fulfillment_status === statusFilter),
+    [orders, statusFilter]
+  );
+  const pager = usePagination(filtered, 6);
 
   async function load() {
     const res = await fetch("/api/admin/orders");
@@ -42,24 +53,52 @@ export function AdminOrdersTab() {
 
   return (
     <div className="space-y-5">
-      <h2 className="font-serif-display text-2xl font-bold text-[#143322]">
-        Customer Orders ({orders.length})
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-serif-display text-2xl font-bold text-[#143322]">
+          Customer Orders ({orders.length})
+        </h2>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            pager.setPage(1);
+          }}
+          className="px-3.5 py-2 rounded-xl border border-[#E4DCCB] bg-white text-xs font-semibold text-[#143322]"
+        >
+          <option value="all">All Statuses</option>
+          <option value="placed">Placed</option>
+          <option value="processing">Processing</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
       {msg && (
         <div className="p-3 rounded-xl bg-[#E7F5EE] text-[#143322] text-xs font-semibold">
           {msg}
         </div>
       )}
 
-      {orders.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E4DCCB] p-8 text-center text-sm text-[#5A665E]">
-          No orders placed yet. Orders paid through Stripe Checkout will appear here automatically.
+          No orders match this status yet.
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => (
+          {pager.pagedItems.map((order) => (
             <OrderRowCard key={order.id} order={order} onSave={updateOrder} />
           ))}
+          <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+            <AdminPagination
+              page={pager.page}
+              totalPages={pager.totalPages}
+              totalItems={pager.totalItems}
+              pageSize={pager.pageSize}
+              onPageChange={pager.setPage}
+              onPageSizeChange={pager.setPageSize}
+              pageSizeOptions={[6, 12, 24]}
+            />
+          </div>
         </div>
       )}
     </div>

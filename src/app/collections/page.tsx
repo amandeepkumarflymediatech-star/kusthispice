@@ -74,11 +74,11 @@ export default async function CollectionsIndexPage() {
               href={`/collections/${cat.slug}`}
               className="group bg-white rounded-xl border border-[#E5E5E5] overflow-hidden flex flex-col hover:border-[#111111] hover:shadow-lg transition-all"
             >
-              <div className="aspect-[4/3] bg-[#F7F7F7] overflow-hidden">
+              <div className="aspect-[4/3] bg-white p-4 overflow-hidden border-b border-[#F0F0F0]">
                 <img
-                  src={cat.image_url || "/images/spice-jar-studio.svg"}
+                  src={cat.image_url || "/images/products/turmeric-powder.jpg"}
                   alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between gap-3">

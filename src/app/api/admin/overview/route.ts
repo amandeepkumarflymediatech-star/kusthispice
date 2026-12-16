@@ -29,7 +29,7 @@ export async function GET() {
         (SELECT COUNT(*) FROM newsletter_subscribers WHERE is_active = 1) AS subscribers,
         (SELECT COUNT(*) FROM contact_messages WHERE status = 'new') AS unread_messages
     `),
-    query<OrderRecord>("SELECT * FROM orders ORDER BY created_at DESC LIMIT 8"),
+    query<OrderRecord>("SELECT * FROM orders ORDER BY created_at DESC LIMIT 50"),
   ]);
 
   return NextResponse.json({

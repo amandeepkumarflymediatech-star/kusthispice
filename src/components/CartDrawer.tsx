@@ -86,7 +86,7 @@ export function CartDrawer({ freeShippingThreshold = 499 }: { freeShippingThresh
                 <img
                   src={item.imageUrl}
                   alt={item.name}
-                  className="w-20 h-20 rounded-lg object-cover bg-[#F7F7F7] border border-[#F0F0F0] shrink-0"
+                  className="w-20 h-20 rounded-lg object-contain p-1 bg-white border border-[#F0F0F0] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">

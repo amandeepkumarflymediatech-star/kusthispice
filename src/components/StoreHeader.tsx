@@ -233,7 +233,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                         onClick={() => setProductsMenuOpen(false)}
                         className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F5F0E5]"
                       >
-                        <img src={category.image_url || "/images/spice-jar-studio.svg"} alt="" className="h-10 w-10 rounded-full object-cover" />
+                        <img src={category.image_url || "/images/products/turmeric-powder.jpg"} alt="" className="h-10 w-10 rounded-full bg-white p-0.5 object-contain" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-[#294333] group-hover:text-[#8A5C2E]">{category.name}</span>
                           <span className="mt-0.5 block text-[10px] text-[#817765]">{category.product_count ?? 0} products</span>
@@ -559,7 +559,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                         <img
                           src={p.image_url}
                           alt={p.name}
-                          className="w-12 h-12 rounded-md object-cover bg-[#F7F7F7]"
+                          className="w-12 h-12 rounded-md object-contain p-0.5 bg-white"
                         />
                         <div className="min-w-0">
                           <div className="font-semibold text-sm text-[#111111] truncate">

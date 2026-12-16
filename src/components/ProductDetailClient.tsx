@@ -131,11 +131,11 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-square rounded-2xl overflow-hidden bg-[#F7F7F7] border border-[#E5E5E5]">
+          <div className="aspect-[4/4.5] sm:aspect-square rounded-2xl overflow-hidden bg-white border border-[#E8E1D4] p-5 sm:p-8 shadow-xs">
             <img
               src={activeImage}
               alt={product.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           </div>
           {gallery.length > 1 && (
@@ -145,11 +145,11 @@ export function ProductDetailClient({
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setActiveImage(img)}
-                  className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
-                    activeImage === img ? "border-[#111111]" : "border-[#E5E5E5] opacity-75"
+                  className={`w-20 h-20 rounded-lg overflow-hidden bg-white p-1.5 border-2 transition-all shrink-0 ${
+                    activeImage === img ? "border-[#17382A]" : "border-[#E8E1D4] opacity-75"
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={img} alt="" className="w-full h-full object-contain" />
                 </button>
               ))}
             </div>

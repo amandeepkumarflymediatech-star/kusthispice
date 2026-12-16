@@ -198,11 +198,11 @@ export function CheckoutClient({
       <div className="space-y-4">
         {items.map((item) => (
           <div key={item.variantId} className="flex items-center gap-3.5">
-            <div className="relative w-16 h-16 rounded-lg border border-[#E5E5E5] bg-white shrink-0">
+            <div className="relative w-16 h-16 rounded-lg border border-[#E5E5E5] bg-white p-1 shrink-0">
               <img
                 src={item.imageUrl}
                 alt={item.name}
-                className="w-full h-full object-cover rounded-lg"
+                className="w-full h-full object-contain"
               />
               <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-[#666666] text-white text-[11px] font-semibold flex items-center justify-center">
                 {item.quantity}

@@ -102,11 +102,11 @@ export default async function BlogDetailPage({
           </div>
         </div>
 
-        <div className="my-8 rounded-2xl overflow-hidden border border-[#E5E5E5] aspect-[16/9] bg-[#F7F7F7]">
+        <div className="my-8 rounded-2xl overflow-hidden border border-[#E5E5E5] aspect-[16/9] bg-white p-4 sm:p-6">
           <img
             src={post.cover_image}
             alt={post.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         </div>
 

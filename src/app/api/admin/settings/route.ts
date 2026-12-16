@@ -60,6 +60,26 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (body.seoPage && body.seoPage.route_path) {
+      const s = body.seoPage;
+      await execute(
+        `INSERT INTO seo_pages (route_path, page_title, meta_description, meta_keywords, og_image)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           page_title = VALUES(page_title),
+           meta_description = VALUES(meta_description),
+           meta_keywords = VALUES(meta_keywords),
+           og_image = VALUES(og_image)`,
+        [
+          String(s.route_path).trim(),
+          s.page_title || "Kusthi Spice",
+          s.meta_description || null,
+          s.meta_keywords || null,
+          s.og_image || null,
+        ]
+      );
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json(
@@ -67,4 +87,17 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
+  const routePath = req.nextUrl.searchParams.get("route_path");
+  if (!routePath) {
+    return NextResponse.json({ error: "route_path is required" }, { status: 400 });
+  }
+
+  await execute("DELETE FROM seo_pages WHERE route_path = ?", [routePath]);
+  return NextResponse.json({ ok: true });
 }

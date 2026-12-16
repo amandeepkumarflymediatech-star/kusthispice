@@ -55,53 +55,85 @@ async function main() {
   await connection.execute(
     `INSERT INTO admin_users (name, email, password_hash, role)
      VALUES (?, ?, ?, 'superadmin')
-     ON DUPLICATE KEY UPDATE name = VALUES(name)`,
+     ON DUPLICATE KEY UPDATE name = VALUES(name), password_hash = VALUES(password_hash)`,
     ["Kusthi Admin", adminEmail, hash]
   );
 
-  // Seed site settings
+  // Update site settings for Kusthi Spice
   const settings = [
     ["site_name", "Kusthi Spice", "general"],
-    ["tagline", "Strength in Every Pinch. Purity in Every Harvest.", "general"],
+    ["tagline", "Treat Your Body Like a Temple · Pure, Handpicked Indian Spices", "general"],
     ["announcement_text", "Free pan-India shipping above ₹499 · Use code KUSTHI10 for 10% off your first order", "general"],
-    ["announcement_href", "/shop", "general"],
+    ["announcement_href", "/collections/products", "general"],
     ["free_shipping_threshold", "499", "shipping"],
     ["shipping_fee_inr", "49", "shipping"],
     ["contact_email", "care@kusthispice.com", "contact"],
-    ["contact_phone", "+91 98765 43210", "contact"],
-    ["contact_address", "42 Akhada Spice Lane, Old Delhi & Kochi Sourcing Hub, India", "contact"],
+    ["contact_phone", "+91 82204 80164", "contact"],
+    ["contact_address", "Plot A 29 Phase - I MEPZ - SEZ, Tambaram, Chennai - 600 045, India", "contact"],
     ["instagram_url", "https://instagram.com/kusthispice", "social"],
     ["youtube_url", "https://youtube.com/@kusthispice", "social"],
-    ["default_meta_title", "Kusthi Spice | Artisanal Single-Origin Indian Spices, Blends & Gourmet Seasonings", "seo"],
-    ["default_meta_description", "Shop lab-tested, cold-ground single-origin Indian spices, Akhada strength blends, gourmet sprinklers, and authentic masalas crafted for everyday purity.", "seo"],
-    ["default_meta_keywords", "indian spices, artisanal masala, whole spices, garam masala, gourmet seasonings, kusthi spice", "seo"],
-    ["default_og_image", "/images/hero-spices.svg", "seo"],
+    ["default_meta_title", "Kusthi Spice | Pure Ground Spices, Crushed Chillies & Traditional Indian Blends", "seo"],
+    ["default_meta_description", "Handpicked, sun-dried, ISO 22000 & HACCP certified pure Indian spices—Turmeric, Cumin, Coriander, Chilli, Black Pepper, Garam Masala, Chettinad, Madras Curry & Sambar Powder.", "seo"],
+    ["default_meta_keywords", "kusthi spice, turmeric powder, cumin powder, chettinad curry powder, madras curry powder, sambar powder, garam masala, ceylon cinnamon", "seo"],
+    ["default_og_image", "/images/products/turmeric-powder.jpg", "seo"],
   ];
 
   for (const [key, val, grp] of settings) {
     await connection.execute(
       `INSERT INTO site_settings (setting_key, setting_value, setting_group)
        VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE setting_value = COALESCE(setting_value, VALUES(setting_value))`,
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [key, val, grp]
     );
   }
 
-  // Seed categories
+  // Clear old seed catalog data cleanly
+  await connection.query("SET FOREIGN_KEY_CHECKS = 0");
+  await connection.query("TRUNCATE TABLE product_reviews");
+  await connection.query("TRUNCATE TABLE product_variants");
+  await connection.query("TRUNCATE TABLE products");
+  await connection.query("TRUNCATE TABLE categories");
+  await connection.query("TRUNCATE TABLE banners");
+  await connection.query("TRUNCATE TABLE blog_posts");
+  await connection.query("TRUNCATE TABLE testimonials");
+  await connection.query("SET FOREIGN_KEY_CHECKS = 1");
+  console.log("Cleared previous seed data.");
+
+  // 3 Core Categories
   const categories = [
-    ["Signature Masalas", "signature-masalas", "Stone-inspired, slow-roasted heirloom Indian masala blends crafted in small batches.", "/images/spice-jar-studio.svg", 1, "Signature Indian Masalas | Kusthi Spice", "Buy small-batch Garam Masala, Biryani Masala, and royal tandoori spice blends."],
-    ["Whole Spices", "whole-spices", "Handpicked single-origin whole spices locked with natural essential oils.", "/images/hero-spices.svg", 2, "Single-Origin Whole Spices | Kusthi Spice", "Explore Idukki Green Cardamom, Malabar Black Pepper, and Nagauri Cumin."],
-    ["Powdered Essentials", "powdered-essentials", "Cold-ground pure single spices with high curcumin, vivid color, and zero fillers.", "/images/spice-jar-studio.svg", 3, "Cold-Ground Spice Powders | Kusthi Spice", "Pure Kashmiri Chilli, Salem Turmeric, and Roasted Coriander powders."],
-    ["Global Seasonings", "global-seasonings", "Chef-crafted sprinklers and dry marinades for grills, pastas, eggs, and bowls.", "/images/recipe-biryani.svg", 4, "Gourmet Seasonings & Sprinklers | Kusthi Spice", "Malai Tikka, Peri Peri, Smoked Garlic, and Mediterranean Herb sprinklers."],
-    ["Akhada Combos", "akhada-combos", "Curated multi-pack kitchen kits and celebratory gift boxes at special bundle savings.", "/images/hero-spices.svg", 5, "Curated Spice Combos & Gift Sets | Kusthi Spice", "Save up to 20% with Kusthi Spice signature masala and seasoning bundles."],
-    ["Herbal Infusions", "herbal-infusions", "Energizing traditional spice kadha, spiced lemonades, and haldi-pepper wellness blends.", "/images/spice-jar-studio.svg", 6, "Spiced Wellness Infusions | Kusthi Spice", "Traditional Indian wellness blends with Lakadong turmeric, ginger, and tulsi."]
+    [
+      "Pure Ground Spices",
+      "pure-ground-spices",
+      "Handpicked, sun-dried single-origin spices ground carefully to lock in natural essential oils, vibrant colour, and bold flavour.",
+      "/images/products/turmeric-powder.jpg",
+      1,
+      "Pure Ground Spices | Kusthi Spice",
+      "Shop 100% pure Turmeric, Cumin, Coriander, Ginger, Black Pepper, Fennel, Chilli, and Ceylon Cinnamon powders with zero fillers.",
+    ],
+    [
+      "Crushed & Coarse Ground Spices",
+      "crushed-coarse-ground-spices",
+      "Texture-rich crushed chillies and coarsely cracked peppercorns for bold heat, aromatic bursts, and finishing touches.",
+      "/images/products/crushed-chilli-flakes.jpg",
+      2,
+      "Crushed & Coarse Ground Spices | Kusthi Spice",
+      "Buy Crushed Chilli Flakes and Coarse Ground Black Pepper crafted from whole sun-dried harvests.",
+    ],
+    [
+      "Traditional Indian Spice Blends",
+      "traditional-indian-spice-blends",
+      "Time-honored regional Indian masalas—Garam Masala, Chettinad Curry, Madras Curry, and Sambar Powder roasted and blended in small batches.",
+      "/images/products/chettinad-curry-powder.jpg",
+      3,
+      "Traditional Indian Spice Blends | Kusthi Spice",
+      "Authentic Garam Masala, Chettinad Curry Powder, Madras Curry Powder, and Sambar Powder with zero preservatives.",
+    ],
   ];
 
   for (const c of categories) {
     await connection.execute(
       `INSERT INTO categories (name, slug, description, image_url, sort_order, meta_title, meta_description)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       c
     );
   }
@@ -109,231 +141,343 @@ async function main() {
   const [catRows] = await connection.query("SELECT id, slug FROM categories");
   const catMap = Object.fromEntries(catRows.map((r) => [r.slug, r.id]));
 
-  // Seed products
+  // 15 Authentic Kusthi Spice Products
   const products = [
+    // Pure Ground Spices (1 - 9)
     {
-      cat: "signature-masalas",
-      name: "Akhada Royal Garam Masala",
-      slug: "akhada-royal-garam-masala",
-      subtitle: "19-Spice Slow-Roasted Heritage Blend",
-      short_description: "A muscular, deeply aromatic 19-spice garam masala roasted slowly in cast-iron pans for rich gravies and dals.",
-      description: "Crafted from a time-tested North Indian wrestling kitchen recipe, our Akhada Royal Garam Masala balances warmth, sweetness, and fiery depth. Each spice is sun-cured, dry-roasted separately at controlled temperatures, and cold-milled to preserve delicate volatile oils.",
-      origin: "Kerala, Rajasthan & Himachal",
-      heat_level: "medium",
-      ingredients: "Green Cardamom, Black Cardamom, Malabar Black Pepper, Cloves, Ceylon Cinnamon, Nutmeg, Mace, Star Anise, Shahi Jeera, Bay Leaf, Coriander Seeds, Fennel, Dry Ginger.",
-      culinary_uses: "Finish slow-cooked dals, paneer makhani, koftas, roasted root vegetables, and meat curries with 1/2 tsp just before serving.",
-      storage_info: "Store in an airtight glass jar away from direct sunlight and moisture. Best within 12 months.",
-      badge: "Bestseller",
-      image_url: "/images/spice-jar-studio.svg",
-      gallery_json: JSON.stringify(["/images/spice-jar-studio.svg", "/images/hero-spices.svg", "/images/recipe-biryani.svg"]),
-      is_featured: 1,
-      is_bestseller: 1,
-      is_combo: 0,
-      rating_avg: 4.9,
-      review_count: 142,
-      variants: [
-        { label: "100g Glass Jar", sku: "KS-GRM-100", price: 249, mrp: 299, stock: 80, is_default: 1 },
-        { label: "200g Zip Pouch", sku: "KS-GRM-200", price: 429, mrp: 520, stock: 55, is_default: 0 },
-        { label: "500g Chef Pack", sku: "KS-GRM-500", price: 949, mrp: 1150, stock: 25, is_default: 0 }
-      ]
-    },
-    {
-      cat: "powdered-essentials",
-      name: "Lakadong High-Curcumin Turmeric",
-      slug: "lakadong-high-curcumin-turmeric",
-      subtitle: "Single-Origin Meghalaya Golden Haldi (7%+ Curcumin)",
-      short_description: "Harvested from the Jaintia Hills of Meghalaya with naturally elevated curcumin and earthy floral warmth.",
-      description: "Unlike commercial blends dyed for color, Kusthi Lakadong Turmeric delivers an authentic deep-amber hue and over 7% natural curcumin content. Cold-ground below 35°C so every spoonful supports immunity, recovery, and vibrant everyday cooking.",
-      origin: "Lakadong, Meghalaya",
+      cat: "pure-ground-spices",
+      name: "Turmeric Powder",
+      slug: "turmeric-powder",
+      subtitle: "100% Pure Sun-Dried Golden Haldi · No Artificial Colours",
+      short_description: "Handpicked, sun-dried turmeric ground to preserve its natural essential oils, rich aroma, and vibrant golden hue.",
+      description: "At Kusthi Spice, we bring you the purest and most natural spices inspired by ancient Indian traditions and the strength of the Kushti way of life. Our Turmeric Powder is ISO 22000 : 2013 & HACCP certified, 100% pure turmeric with zero fillers, zero preservatives, and zero artificial colours.",
+      origin: "Erode & Salem, Tamil Nadu",
       heat_level: "none",
-      ingredients: "100% Pure Single-Origin Lakadong Turmeric Rhizomes.",
-      culinary_uses: "Ideal for daily sabzis, golden milk (haldi doodh), lentil tadkas, marinades, and wellness shots.",
-      storage_info: "Keep sealed in a cool dry pantry.",
-      badge: "7%+ Curcumin",
-      image_url: "/images/spice-jar-studio.svg",
-      gallery_json: JSON.stringify(["/images/spice-jar-studio.svg", "/images/hero-spices.svg"]),
+      ingredients: "100% Turmeric Powder.",
+      culinary_uses: "Ideal for daily curries, dals, sambar, golden milk, vegetable stir-fries, and marinades.",
+      storage_info: "Store in a cool, dry place away from direct sunlight. Keep jar tightly sealed.",
+      badge: "100% Pure",
+      image_url: "/images/products/turmeric-powder.jpg",
       is_featured: 1,
       is_bestseller: 1,
       is_combo: 0,
-      rating_avg: 4.95,
-      review_count: 198,
       variants: [
-        { label: "150g Jar", sku: "KS-TUR-150", price: 219, mrp: 265, stock: 95, is_default: 1 },
-        { label: "300g Pouch", sku: "KS-TUR-300", price: 389, mrp: 475, stock: 60, is_default: 0 }
-      ]
+        { label: "100g Jar", sku: "KS-TUR-100", price: 149, mrp: 175, stock: 120, is_default: 1 },
+        { label: "200g Jar", sku: "KS-TUR-200", price: 279, mrp: 330, stock: 75, is_default: 0 },
+      ],
     },
     {
-      cat: "whole-spices",
-      name: "Tellicherry Bold Black Pepper",
-      slug: "tellicherry-bold-black-pepper",
-      subtitle: "TGSEB Grade Single-Estate Malabar Peppercorns",
-      short_description: "Extra-bold late-harvest Malabar peppercorns packed with citrusy piperine bite and woody aroma.",
-      description: "Picked just as the berries begin to ripen on shaded Wayanad vines, Tellicherry Garbled Special Extra Bold (TGSEB) peppercorns are prized by chefs worldwide for complex warmth rather than flat heat.",
-      origin: "Wayanad & Malabar, Kerala",
-      heat_level: "hot",
-      ingredients: "100% Whole Tellicherry Black Peppercorns (TGSEB).",
-      culinary_uses: "Crack fresh over steaks, paneer tikka, rasam, eggs, bone broths, and creamy sauces.",
-      storage_info: "Store whole in an airtight mill or jar for up to 24 months.",
-      badge: "Chef Pick",
-      image_url: "/images/hero-spices.svg",
-      gallery_json: JSON.stringify(["/images/hero-spices.svg", "/images/spice-jar-studio.svg"]),
+      cat: "pure-ground-spices",
+      name: "Cumin Powder",
+      slug: "cumin-powder",
+      subtitle: "100% Pure Aromatic Ground Jeera",
+      short_description: "Earthy, warm, and deeply aromatic ground cumin seeds milled cold to retain delicate volatile oils.",
+      description: "Hand-selected bold cumin seeds cleaned, sun-dried, and finely ground in small batches. Essential for Indian tadkas, raitas, chaats, curries, and roasted vegetables.",
+      origin: "Unjha & Rajasthan, India",
+      heat_level: "none",
+      ingredients: "100% Cumin Seeds Powder.",
+      culinary_uses: "Use in curries, jeera rice, buttermilk, chutneys, and spice rubs.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Pure Origin",
+      image_url: "/images/products/cumin-powder.jpg",
       is_featured: 1,
       is_bestseller: 1,
       is_combo: 0,
-      rating_avg: 4.88,
-      review_count: 87,
       variants: [
-        { label: "100g Grinder Mill", sku: "KS-PEP-100G", price: 299, mrp: 350, stock: 70, is_default: 1 },
-        { label: "250g Refill Pouch", sku: "KS-PEP-250P", price: 549, mrp: 650, stock: 40, is_default: 0 }
-      ]
+        { label: "100g Jar", sku: "KS-CUM-100", price: 169, mrp: 199, stock: 100, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CUM-200", price: 319, mrp: 375, stock: 60, is_default: 0 },
+      ],
     },
     {
-      cat: "global-seasonings",
-      name: "Smoked Malai Tikka Seasoning",
-      slug: "smoked-malai-tikka-seasoning",
-      subtitle: "Creamy Cardamom, Mace & Roasted Garlic Rub",
-      short_description: "Restaurant-style Mughlai malai tikka flavor in seconds—zero artificial MSG or anti-caking agents.",
-      description: "Blended with roasted garlic, white pepper, green cardamom, fenugreek leaves, and delicate smoky notes, this versatile sprinkler turns paneer, chicken, mushrooms, or roasted cauliflower into tandoor-worthy bites on a simple tawa or air-fryer.",
-      origin: "Crafted in India",
-      heat_level: "mild",
-      ingredients: "Roasted Garlic, White Pepper, Kasuri Methi, Green Cardamom, Mace, Nutmeg, Rock Salt, Dried Cream Powder, Lemon Peel.",
-      culinary_uses: "Whisk 2 tbsp into hung curd or olive oil as a 20-minute marinade, or sprinkle over grilled corn and fries.",
-      storage_info: "Shake well before use. Keep lid tightly closed.",
-      badge: "Customer Fav",
-      image_url: "/images/recipe-biryani.svg",
-      gallery_json: JSON.stringify(["/images/recipe-biryani.svg", "/images/spice-jar-studio.svg"]),
-      is_featured: 1,
-      is_bestseller: 1,
-      is_combo: 0,
-      rating_avg: 4.85,
-      review_count: 114,
-      variants: [
-        { label: "90g Sprinkler Jar", sku: "KS-MLT-90", price: 199, mrp: 249, stock: 110, is_default: 1 },
-        { label: "180g Value Jar", sku: "KS-MLT-180", price: 349, mrp: 429, stock: 50, is_default: 0 }
-      ]
-    },
-    {
-      cat: "powdered-essentials",
-      name: "Pampore Kashmiri Red Chilli",
-      slug: "pampore-kashmiri-red-chilli",
-      subtitle: "Vibrant Crimson Hue · Gentle Fruity Warmth",
-      short_description: "Pure stemless Kashmiri Lal Mirch ground cold for dramatic natural red color without overpowering heat.",
-      description: "Sourced from heirloom growers, our Kashmiri Chilli powder gives curries, rogan josh, and tandoori marinades an irresistible ruby finish with sweet, smoky undertones.",
-      origin: "Kashmir & Byadgi Belt",
-      heat_level: "medium",
-      ingredients: "100% Pure Stemless Kashmiri Red Chillies.",
-      culinary_uses: "Essential for Pav Bhaji, Butter Chicken, Rogan Josh, and tempering oils.",
-      storage_info: "Refrigerate or keep in a cool dark cupboard to retain deep crimson pigment.",
-      badge: "No Added Color",
-      image_url: "/images/spice-jar-studio.svg",
-      gallery_json: JSON.stringify(["/images/spice-jar-studio.svg", "/images/hero-spices.svg"]),
-      is_featured: 1,
-      is_bestseller: 0,
-      is_combo: 0,
-      rating_avg: 4.82,
-      review_count: 76,
-      variants: [
-        { label: "100g Jar", sku: "KS-KRC-100", price: 189, mrp: 225, stock: 85, is_default: 1 },
-        { label: "250g Pouch", sku: "KS-KRC-250", price: 399, mrp: 480, stock: 45, is_default: 0 }
-      ]
-    },
-    {
-      cat: "signature-masalas",
-      name: "Shahi Hyderabadi Biryani Masala",
-      slug: "shahi-hyderabadi-biryani-masala",
-      subtitle: "Saffron, Rose Petal & Stone Flower Blend",
-      short_description: "Aromatic royal dum-biryani blend layered with rose petals, dagad phool, and shahi jeera.",
-      description: "Engineered to perfume long-grain basmati rice from bottom to top during dum cooking. Just two tablespoons transform layered rice, vegetables, or marinated meats into a celebratory feast.",
-      origin: "Deccan & Kerala Spices",
-      heat_level: "medium",
-      ingredients: "Shahi Jeera, Green Cardamom, Stone Flower (Dagad Phool), Rose Petals, Cinnamon, Cloves, Mace, Saffron Notes, Bay Leaf.",
-      culinary_uses: "Use 2 tbsp per 500g basmati rice in dum biryani, tahari, or spiced pulao.",
-      storage_info: "Seal tightly after every scoop.",
-      badge: "Artisanal",
-      image_url: "/images/recipe-biryani.svg",
-      gallery_json: JSON.stringify(["/images/recipe-biryani.svg", "/images/hero-spices.svg"]),
-      is_featured: 1,
-      is_bestseller: 0,
-      is_combo: 0,
-      rating_avg: 4.92,
-      review_count: 64,
-      variants: [
-        { label: "100g Jar", sku: "KS-BIR-100", price: 239, mrp: 289, stock: 65, is_default: 1 },
-        { label: "200g Pouch", sku: "KS-BIR-200", price: 419, mrp: 499, stock: 35, is_default: 0 }
-      ]
-    },
-    {
-      cat: "global-seasonings",
-      name: "Fiery Peri Peri & Citrus Rub",
-      slug: "fiery-peri-peri-citrus-rub",
-      subtitle: "African Bird's Eye Chilli, Oregano & Smoked Paprika",
-      short_description: "Zesty, punchy peri-peri sprinkler for grilled skewers, crispy fries, wraps, and roasted nuts.",
-      description: "Balanced with sun-dried garlic, lemon zest, smoked paprika, and authentic bird's eye chilli for bold heat that doesn't mask flavor.",
-      origin: "Global Spice Craft",
-      heat_level: "hot",
-      ingredients: "Bird's Eye Chilli, Smoked Paprika, Garlic Powder, Onion Flakes, Oregano, Lemon Peel, Sea Salt.",
-      culinary_uses: "Dust over hot fries, grilled chicken, paneer wraps, avocado toast, or roasted makhana.",
-      storage_info: "Keep away from steam while shaking.",
-      badge: "Spicy Hit",
-      image_url: "/images/spice-jar-studio.svg",
-      gallery_json: JSON.stringify(["/images/spice-jar-studio.svg"]),
+      cat: "pure-ground-spices",
+      name: "Coriander Powder",
+      slug: "coriander-powder",
+      subtitle: "100% Pure Ground Dhaniya · Citrusy & Fresh",
+      short_description: "Fragrant, mild-sweet ground coriander seeds that build body and authentic warmth in gravies and rasams.",
+      description: "Made strictly from whole mature coriander seeds—never stems or husks—for clean citrusy-nutty depth in South and North Indian cooking.",
+      origin: "Kota & Guntur, India",
+      heat_level: "none",
+      ingredients: "100% Coriander Seed Powder.",
+      culinary_uses: "Base spice for gravies, sabzis, sambar, marinades, and dry vegetable dishes.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Kitchen Staple",
+      image_url: "/images/products/coriander-powder.jpg",
       is_featured: 0,
       is_bestseller: 1,
       is_combo: 0,
-      rating_avg: 4.79,
-      review_count: 58,
       variants: [
-        { label: "85g Sprinkler", sku: "KS-PER-85", price: 179, mrp: 215, stock: 90, is_default: 1 }
-      ]
+        { label: "100g Jar", sku: "KS-COR-100", price: 139, mrp: 165, stock: 115, is_default: 1 },
+        { label: "200g Jar", sku: "KS-COR-200", price: 259, mrp: 310, stock: 70, is_default: 0 },
+      ],
     },
     {
-      cat: "akhada-combos",
-      name: "The Kusthi Kitchen Master Box (4 Jars)",
-      slug: "kusthi-kitchen-master-box",
-      subtitle: "Garam Masala + Lakadong Turmeric + Kashmiri Chilli + Malabar Pepper",
-      short_description: "Our signature 4-jar foundational pantry upgrade in a gold-embossed keepsake box. Save 18%.",
-      description: "Designed for serious home cooks and thoughtful gifting, the Kusthi Kitchen Master Box brings together our four most-awarded single-origin and heirloom spices in reusable airtight glass jars.",
-      origin: "Pan-India Single Origins",
-      heat_level: "medium",
-      ingredients: "4 Full-Size Jars: Akhada Garam Masala (100g), Lakadong Turmeric (150g), Kashmiri Red Chilli (100g), Tellicherry Pepper Grinder (100g).",
-      culinary_uses: "Everything required for daily Indian cooking, marinades, and finishing.",
-      storage_info: "Store jars in cool pantry; reuse jars indefinitely.",
-      badge: "Save 18%",
-      image_url: "/images/hero-spices.svg",
-      gallery_json: JSON.stringify(["/images/hero-spices.svg", "/images/spice-jar-studio.svg"]),
-      is_featured: 1,
-      is_bestseller: 1,
-      is_combo: 1,
-      rating_avg: 4.96,
-      review_count: 129,
-      variants: [
-        { label: "4-Jar Gift Box (450g)", sku: "KS-BOX-450", price: 799, mrp: 975, stock: 45, is_default: 1 }
-      ]
-    },
-    {
-      cat: "herbal-infusions",
-      name: "Pehlwan Golden Haldi-Pepper Elixir",
-      slug: "pehlwan-golden-haldi-pepper-elixir",
-      subtitle: "Lakadong Turmeric, Malabar Pepper, Ashwagandha & Ginger",
-      short_description: "Traditional akhada recovery latte mix crafted for immunity, warmth, and post-workout strength.",
-      description: "Inspired by time-honored akhada recovery tonics, this blend pairs high-curcumin Lakadong turmeric with piperine-rich Malabar black pepper, dry ginger, cinnamon, and ashwagandha for optimal absorption.",
-      origin: "Meghalaya & Kerala",
+      cat: "pure-ground-spices",
+      name: "Ginger Powder",
+      slug: "ginger-powder",
+      subtitle: "100% Pure Dry Ginger (Sonth / Sukku)",
+      short_description: "Warm, zesty dried ginger root finely milled for masala chai, bakery treats, rasam, and herbal infusions.",
+      description: "Crafted from sun-cured mature ginger rhizomes peeled and milled cold without anti-caking agents or fillers.",
+      origin: "Kerala & Meghalaya, India",
       heat_level: "mild",
-      ingredients: "Lakadong Turmeric, Malabar Black Pepper, Ceylon Cinnamon, Dry Ginger, Green Cardamom, Ashwagandha Root.",
-      culinary_uses: "Simmer 1 tsp in warm milk, almond milk, or hot water with honey.",
-      storage_info: "Keep tightly sealed.",
-      badge: "Immunity",
-      image_url: "/images/spice-jar-studio.svg",
-      gallery_json: JSON.stringify(["/images/spice-jar-studio.svg"]),
+      ingredients: "100% Dried Ginger Root Powder.",
+      culinary_uses: "Perfect for sukku coffee, masala chai, curries, pickles, and winter wellness tonics.",
+      storage_info: "Store tightly sealed in a cool, dry cupboard.",
+      badge: "Aromatic",
+      image_url: "/images/products/ginger-powder.jpg",
       is_featured: 0,
       is_bestseller: 0,
       is_combo: 0,
-      rating_avg: 4.9,
-      review_count: 43,
       variants: [
-        { label: "120g Glass Jar", sku: "KS-ELX-120", price: 329, mrp: 399, stock: 55, is_default: 1 }
-      ]
-    }
+        { label: "100g Jar", sku: "KS-GNG-100", price: 179, mrp: 215, stock: 85, is_default: 1 },
+        { label: "200g Jar", sku: "KS-GNG-200", price: 339, mrp: 399, stock: 45, is_default: 0 },
+      ],
+    },
+    {
+      cat: "pure-ground-spices",
+      name: "Black Pepper Powder",
+      slug: "black-pepper-powder",
+      subtitle: "100% Pure Finely Ground Malabar Pepper",
+      short_description: "Bold, pungent, and freshly milled Malabar peppercorns packed with natural piperine warmth.",
+      description: "Sun-dried Tellicherry-grade peppercorns milled finely for soups, eggs, South Indian pepper chicken, pongal, and everyday seasoning.",
+      origin: "Malabar Coast, Kerala",
+      heat_level: "hot",
+      ingredients: "100% Black Pepper Powder.",
+      culinary_uses: "Season soups, stir-fries, eggs, rasam, and grilled meats.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Bestseller",
+      image_url: "/images/products/black-pepper-powder.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-BPP-100", price: 249, mrp: 295, stock: 90, is_default: 1 },
+        { label: "200g Jar", sku: "KS-BPP-200", price: 469, mrp: 550, stock: 50, is_default: 0 },
+      ],
+    },
+    {
+      cat: "pure-ground-spices",
+      name: "Fennel Powder",
+      slug: "fennel-powder",
+      subtitle: "100% Pure Sweet Aromatic Saunf Powder",
+      short_description: "Cool, subtly sweet ground fennel seeds prized for Kashmiri gravies, curries, fish fries, and masala blends.",
+      description: "Vibrant green Lucknowi-grade fennel seeds cleaned and milled to lock in sweet licorice-anise aromatics.",
+      origin: "Gujarat & Uttar Pradesh, India",
+      heat_level: "none",
+      ingredients: "100% Fennel Seed Powder.",
+      culinary_uses: "Essential for Rogan Josh, Chettinad gravies, pickles, and digestive teas.",
+      storage_info: "Store in a cool, dry place away from moisture.",
+      badge: "Sweet & Fresh",
+      image_url: "/images/products/fennel-powder.jpg",
+      is_featured: 0,
+      is_bestseller: 0,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-FNL-100", price: 159, mrp: 190, stock: 80, is_default: 1 },
+        { label: "200g Jar", sku: "KS-FNL-200", price: 299, mrp: 355, stock: 45, is_default: 0 },
+      ],
+    },
+    {
+      cat: "pure-ground-spices",
+      name: "Chilli Powder – Mild",
+      slug: "chilli-powder-mild",
+      subtitle: "Rich Natural Crimson Colour · Gentle Fruity Warmth",
+      short_description: "Stemless sun-dried mild red chillies ground pure for vivid curry colour without harsh burn.",
+      description: "Carefully de-stemmed and milled from mild heirloom red chillies with zero artificial red dye or oil extracts.",
+      origin: "Kashmir & Byadgi, India",
+      heat_level: "mild",
+      ingredients: "100% Mild Red Chilli Powder.",
+      culinary_uses: "Ideal for family curries, butter paneer, tandoori marinades, and bright tempering.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Family Fav",
+      image_url: "/images/products/chilli-powder-mild.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CHM-100", price: 169, mrp: 199, stock: 105, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CHM-200", price: 319, mrp: 375, stock: 60, is_default: 0 },
+      ],
+    },
+    {
+      cat: "pure-ground-spices",
+      name: "Chilli Powder – Ultra Hot",
+      slug: "chilli-powder-ultra-hot",
+      subtitle: "100% Pure Fiery Guntur Red Chilli Powder",
+      short_description: "Intense, sharp, fiery heat milled from sun-ripened Guntur chillies for spice lovers.",
+      description: "Crafted for kitchens that demand authentic fiery kick. Handpicked, sun-dried, and milled with zero fillers or artificial colours.",
+      origin: "Guntur, Andhra Pradesh",
+      heat_level: "extra_hot",
+      ingredients: "100% Hot Red Chilli Powder.",
+      culinary_uses: "Use sparingly in fiery Andhra curries, Chettinad fries, pickles, and spicy chutneys.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Extra Hot",
+      image_url: "/images/products/chilli-powder-ultra-hot.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CHU-100", price: 169, mrp: 199, stock: 95, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CHU-200", price: 319, mrp: 375, stock: 55, is_default: 0 },
+      ],
+    },
+    {
+      cat: "pure-ground-spices",
+      name: "Ceylon Cinnamon Powder",
+      slug: "ceylon-cinnamon-powder",
+      subtitle: "True Alba-Grade Ceylon Cinnamon · Ultra-Low Coumarin",
+      short_description: "Delicate, floral, sweet True Ceylon Cinnamon finely ground from thin golden inner bark quills.",
+      description: "Unlike harsh cassia bark, authentic Ceylon Cinnamon offers gentle citrus-floral sweetness ideal for daily oats, smoothies, biryanis, and baking.",
+      origin: "Sri Lanka (Ceylon)",
+      heat_level: "none",
+      ingredients: "100% True Ceylon Cinnamon Bark Powder.",
+      culinary_uses: "Sprinkle on coffee, oats, desserts, or stir into biryanis and kormas.",
+      storage_info: "Store tightly sealed away from heat and sunlight.",
+      badge: "True Ceylon",
+      image_url: "/images/products/ceylon-cinnamon-powder.jpg",
+      is_featured: 1,
+      is_bestseller: 0,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CIN-100", price: 299, mrp: 349, stock: 70, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CIN-200", price: 549, mrp: 649, stock: 35, is_default: 0 },
+      ],
+    },
+
+    // Crushed & Coarse Ground Spices (10 - 11)
+    {
+      cat: "crushed-coarse-ground-spices",
+      name: "Crushed Chilli (Chilli Flakes)",
+      slug: "crushed-chilli-flakes",
+      subtitle: "Sun-Dried Coarse Red Chilli Flakes with Seeds",
+      short_description: "Vibrant crushed red chilli flakes adding instant fiery crunch to pizzas, pastas, stir-fries, and tadkas.",
+      description: "Coarsely crushed whole sun-dried red chillies with natural seeds for balanced heat, visual pop, and crisp texture.",
+      origin: "Guntur & Byadgi, India",
+      heat_level: "hot",
+      ingredients: "100% Crushed Dried Red Chillies.",
+      culinary_uses: "Sprinkle over pizzas, pastas, avocado toast, eggs, noodles, and garlic oils.",
+      storage_info: "Store in a cool, dry place.",
+      badge: "Tabletop Fav",
+      image_url: "/images/products/crushed-chilli-flakes.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CCF-100", price: 159, mrp: 189, stock: 100, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CCF-200", price: 299, mrp: 349, stock: 55, is_default: 0 },
+      ],
+    },
+    {
+      cat: "crushed-coarse-ground-spices",
+      name: "Coarse Ground Black Pepper",
+      slug: "coarse-ground-black-pepper",
+      subtitle: "Cracked Malabar Peppercorns · Steakhouse Grind",
+      short_description: "Coarsely cracked bold black peppercorns delivering bright aromatic bursts in every bite.",
+      description: "Cracked just enough to release bold woody aroma while keeping satisfying texture for steaks, pasta cacio e pepe, pongal, and salads.",
+      origin: "Malabar Coast, Kerala",
+      heat_level: "hot",
+      ingredients: "100% Coarse Cracked Black Peppercorns.",
+      culinary_uses: "Ideal for grilled steaks, roasted vegetables, ven pongal, salads, and marinades.",
+      storage_info: "Keep jar sealed tight to lock in pepper oil aroma.",
+      badge: "Chef Grind",
+      image_url: "/images/products/coarse-ground-black-pepper.jpg",
+      is_featured: 1,
+      is_bestseller: 0,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CBP-100", price: 259, mrp: 309, stock: 85, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CBP-200", price: 489, mrp: 575, stock: 45, is_default: 0 },
+      ],
+    },
+
+    // Traditional Indian Spice Blends (12 - 15)
+    {
+      cat: "traditional-indian-spice-blends",
+      name: "Garam Masala",
+      slug: "garam-masala",
+      subtitle: "Slow-Roasted Aromatic Heritage Spice Blend",
+      short_description: "Warm, balanced blend of roasted whole cardamom, cinnamon, cloves, pepper, nutmeg, and cumin.",
+      description: "Crafted in small batches without cheap fillers. Each whole spice is dry-roasted separately and ground together for rich, restaurant-grade gravies and dals.",
+      origin: "Crafted in Chennai, India",
+      heat_level: "medium",
+      ingredients: "Coriander, Cumin, Black Pepper, Green Cardamom, Cinnamon, Cloves, Bay Leaf, Star Anise, Nutmeg, Mace.",
+      culinary_uses: "Add 1/2 to 1 tsp toward the end of cooking dals, curries, biryanis, and roasted veggies.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Bestseller",
+      image_url: "/images/products/garam-masala.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-GRM-100", price: 199, mrp: 239, stock: 110, is_default: 1 },
+        { label: "200g Jar", sku: "KS-GRM-200", price: 379, mrp: 449, stock: 65, is_default: 0 },
+      ],
+    },
+    {
+      cat: "traditional-indian-spice-blends",
+      name: "Chettinad Curry Powder",
+      slug: "chettinad-curry-powder",
+      subtitle: "Authentic Karaikudi Roasted Spice Blend",
+      short_description: "Bold, peppery, star-anise & fennel-forward Chettinad blend handcrafted for fiery South Indian roasts and gravies.",
+      description: "Inspired by traditional Karaikudi kitchens, our Chettinad Curry Powder blends coriander, turmeric, mustard, red chilli, star anise, fennel seed, cardamom, cumin, and black peppercorn with zero preservatives or artificial colours.",
+      origin: "Tamil Nadu Heritage Recipe",
+      heat_level: "hot",
+      ingredients: "Coriander, Turmeric, Mustard, Red Chilli, Star Anise, Fennel Seed, Cardamom, Cumin & Black Peppercorn.",
+      culinary_uses: "Use 2 tbsp for Chicken Chettinad, Mutton Pepper Fry, Mushroom Chettinad, or spicy potato roast.",
+      storage_info: "Store in a cool, dry place away from direct sunlight.",
+      badge: "Signature Blend",
+      image_url: "/images/products/chettinad-curry-powder.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-CHT-100", price: 189, mrp: 229, stock: 110, is_default: 1 },
+        { label: "200g Jar", sku: "KS-CHT-200", price: 359, mrp: 429, stock: 60, is_default: 0 },
+      ],
+    },
+    {
+      cat: "traditional-indian-spice-blends",
+      name: "Madras Curry Powder",
+      slug: "madras-curry-powder",
+      subtitle: "Classic Aromatic South Indian Curry Blend",
+      short_description: "Golden, balanced Madras-style curry powder bursting with roasted coriander, turmeric, fenugreek, and curry leaf notes.",
+      description: "Medium-spiced and deeply fragrant, Kusthi Madras Curry Powder brings authentic Chennai-style curry depth to lentil stews, vegetable kormas, meats, and coconut gravies.",
+      origin: "Chennai, Tamil Nadu",
+      heat_level: "medium",
+      ingredients: "Coriander, Turmeric, Red Chilli, Cumin, Mustard, Fenugreek, Black Pepper, Curry Leaves, Fennel.",
+      culinary_uses: "Simmer with onions, tomatoes, and coconut milk or yogurt for quick, aromatic curries.",
+      storage_info: "Store in a cool, dry place.",
+      badge: "Export Grade",
+      image_url: "/images/products/madras-curry-powder.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-MDR-100", price: 179, mrp: 215, stock: 95, is_default: 1 },
+        { label: "200g Jar", sku: "KS-MDR-200", price: 339, mrp: 399, stock: 55, is_default: 0 },
+      ],
+    },
+    {
+      cat: "traditional-indian-spice-blends",
+      name: "Sambar Powder",
+      slug: "sambar-powder",
+      subtitle: "Traditional Temple-Style Roasted Lentil & Spice Blend",
+      short_description: "Aromatic roasted coriander, toor dal, fenugreek, and asafoetida blend for rich, comforting South Indian sambar.",
+      description: "Slow-roasted lentils and whole spices milled fresh to thicken and perfume everyday tiffin sambar, arachuvitta sambar, and vegetable kootu.",
+      origin: "Tamil Nadu, India",
+      heat_level: "medium",
+      ingredients: "Coriander Seeds, Red Chilli, Toor Dal, Chana Dal, Turmeric, Fenugreek, Cumin, Black Pepper, Curry Leaves, Asafoetida.",
+      culinary_uses: "Whisk 2 tbsp into cooked toor dal and tamarind broth with drumsticks, shallots, and tomatoes.",
+      storage_info: "Store tightly sealed in a cool, dry pantry.",
+      badge: "Home Classic",
+      image_url: "/images/products/sambar-powder.jpg",
+      is_featured: 1,
+      is_bestseller: 1,
+      is_combo: 0,
+      variants: [
+        { label: "100g Jar", sku: "KS-SMB-100", price: 169, mrp: 199, stock: 120, is_default: 1 },
+        { label: "200g Jar", sku: "KS-SMB-200", price: 319, mrp: 375, stock: 65, is_default: 0 },
+      ],
+    },
   ];
 
   for (const p of products) {
@@ -344,8 +488,7 @@ async function main() {
         ingredients, culinary_uses, storage_info, badge, image_url, gallery_json,
         is_featured, is_bestseller, is_combo, rating_avg, review_count,
         meta_title, meta_description, meta_keywords
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE name = VALUES(name), subtitle = VALUES(subtitle)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         catId,
         p.name,
@@ -360,15 +503,15 @@ async function main() {
         p.storage_info,
         p.badge,
         p.image_url,
-        p.gallery_json,
+        JSON.stringify([p.image_url]),
         p.is_featured,
         p.is_bestseller,
         p.is_combo,
-        p.rating_avg,
-        p.review_count,
-        `${p.name} | Buy Online at Kusthi Spice`,
+        4.9,
+        18,
+        `${p.name} | Buy Pure Spices Online at Kusthi Spice`,
         p.short_description,
-        `${p.name.toLowerCase()}, ${p.origin.toLowerCase()}, kusthi spice`
+        `${p.name.toLowerCase()}, ${p.origin.toLowerCase()}, kusthi spice`,
       ]
     );
 
@@ -377,118 +520,82 @@ async function main() {
       const v = p.variants[idx];
       await connection.execute(
         `INSERT INTO product_variants (product_id, label, sku, price_inr, mrp_inr, stock, is_default, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE price_inr = VALUES(price_inr), mrp_inr = VALUES(mrp_inr)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [prodRow.id, v.label, v.sku, v.price, v.mrp, v.stock, v.is_default, idx]
       );
     }
   }
 
-  // Seed sample reviews
-  const [[garamRow]] = await connection.query("SELECT id FROM products WHERE slug = 'akhada-royal-garam-masala'");
-  if (garamRow) {
-    const [[existingRev]] = await connection.query("SELECT COUNT(*) AS cnt FROM product_reviews WHERE product_id = ?", [garamRow.id]);
-    if (existingRev.cnt === 0) {
-      await connection.execute(
-        `INSERT INTO product_reviews (product_id, reviewer_name, reviewer_city, rating, title, comment, is_verified, is_approved) VALUES
-        (?, 'Chef Raghavendra Rao', 'Bengaluru', 5, 'Unmatched whole-spice aroma', 'The moment you crack open the jar, you smell roasted cardamom and nutmeg instead of filler coriander. Transformed my dal makhani.', 1, 1),
-        (?, 'Ananya Deshmukh', 'Pune', 5, 'Clean label & gorgeous glass jar', 'Zero artificial grit and deeply fragrant. A quarter teaspoon goes a long way.', 1, 1)`,
-        [garamRow.id, garamRow.id]
-      );
-    }
-  }
+  // Hero Banners showcasing actual Kusthi Spice range
+  await connection.execute(
+    `INSERT INTO banners (title, subtitle, badge, cta_label, cta_href, secondary_cta_label, secondary_cta_href, image_url, sort_order, is_active) VALUES
+    ('Treat Your Body Like a Temple.', '100% pure, sun-dried single-origin spices and traditional Indian blends—ISO 22000 & HACCP certified with zero fillers or artificial colours.', 'Pure Harvest', 'Shop All 15 Spices', '/collections/products', 'Traditional Blends', '/collections/traditional-indian-spice-blends', '/images/products/turmeric-powder.jpg', 1, 1),
+    ('Authentic South & North Indian Masalas.', 'Discover Chettinad Curry Powder, Madras Curry Powder, Sambar Powder, and Garam Masala roasted in small batches.', 'Heritage Blends', 'Explore Blends', '/collections/traditional-indian-spice-blends', 'Read Spice Journal', '/blog', '/images/products/chettinad-curry-powder.jpg', 2, 1),
+    ('From Gentle Warmth to Fiery Guntur Heat.', 'Choose Chilli Powder – Mild, Chilli Powder – Ultra Hot, or Crushed Chilli Flakes milled pure without artificial dyes.', 'Pure Heat', 'Shop Ground Spices', '/collections/pure-ground-spices', 'Crushed & Coarse', '/collections/crushed-coarse-ground-spices', '/images/products/chilli-powder-ultra-hot.jpg', 3, 1)`
+  );
 
-  // Seed hero banners
-  const [[bannerCount]] = await connection.query("SELECT COUNT(*) AS cnt FROM banners");
-  if (bannerCount.cnt === 0) {
-    await connection.execute(
-      `INSERT INTO banners (title, subtitle, badge, cta_label, cta_href, secondary_cta_label, secondary_cta_href, image_url, sort_order, is_active) VALUES
-      ('Pure Strength. Unfiltered Spice.', 'Single-origin Indian harvests, slow-roasted in small batches and cold-ground to lock in volatile oils.', 'New Harvest 2026', 'Shop Bestsellers', '/shop', 'Explore Combos', '/collections/akhada-combos', '/images/hero-spices.svg', 1, 1),
-      ('Tandoor Craft on Your Everyday Tawa.', 'Discover our zero-MSG Malai Tikka, Peri Peri & Royal Biryani blends crafted for effortless gourmet cooking.', 'Chef Collection', 'Explore Seasonings', '/collections/global-seasonings', 'Read Recipes', '/blog', '/images/recipe-biryani.svg', 2, 1),
-      ('The Kusthi Kitchen Master Box.', 'Upgrade your pantry with four foundational single-origin jars and save 18% on your first bundle.', 'Save 18%', 'Shop Master Box', '/products/kusthi-kitchen-master-box', 'View All Spices', '/shop', '/images/spice-jar-studio.svg', 3, 1)`
-    );
-  }
-
-  // Seed blog posts
+  // Authentic Blog Posts linked to actual product slugs
   const blogs = [
     {
-      title: "Why Cold-Grinding Spices Changes Everything You Cook",
-      slug: "why-cold-grinding-spices-changes-everything",
-      category: "Spice Lore",
-      excerpt: "High-speed commercial mills scorch delicate essential oils at 90°C+. Here is how slow cold-milling preserves aroma, color, and potency.",
-      content: `## The Hidden Heat Inside Commercial Spice Powders
-
-Most supermarket spices lose up to 40% of their aromatic volatile oils before they ever reach a pouch. Why? Industrial hammer mills spin at extreme RPMs, generating frictional heat above 90°C that evaporates delicate terpenes in cumin, cardamom, and black pepper.
-
-### How Kusthi Spice Mills Differently
-
-At Kusthi Spice, every single-origin harvest is cleaned, sun-rested, and milled in temperature-controlled batches kept below 35°C.
-
-1. **Higher Natural Essential Oils:** You use half the quantity for twice the depth in tadkas and gravies.
-2. **Vibrant True Pigment:** Lakadong turmeric stays deep amber and Kashmiri chilli glows crimson without synthetic dyes.
-3. **Zero Anti-Caking Fillers:** Just pure ground spice, sealed immediately in UV-safe glass jars and barrier pouches.
-
-### 3 Ways to Test Spice Purity at Home
-
-- **The Palm Rub Test:** Crush a pinch between your palms; authentic cold-ground garam masala leaves warm, oily aromatics on your skin for minutes.
-- **The Warm Water Float:** Drop a half-teaspoon of turmeric into warm water—pure haldi settles cleanly without staining the water neon yellow.`,
-      cover_image: "/images/hero-spices.svg",
-      author_name: "Arjun Malhotra, Spice Sommelier",
-      read_time_minutes: 4,
-      tags: "cold-grinding,purity,turmeric,garam-masala",
-      featured_product_slugs: "akhada-royal-garam-masala,lakadong-high-curcumin-turmeric"
-    },
-    {
-      title: "Tawa Malai Tikka Without an Oven in 20 Minutes",
-      slug: "tawa-malai-tikka-without-oven",
+      title: "How to Make Authentic Chettinad Curry at Home",
+      slug: "authentic-chettinad-curry-at-home",
       category: "Recipes",
-      excerpt: "Silky, smoky restaurant-style paneer or chicken malai tikka on a cast-iron skillet using one single-step marinade.",
-      content: `## Restaurant Char, Zero Tandoor Needed
+      excerpt: "Master bold Karaikudi-style peppery curry using Kusthi Chettinad Curry Powder, shallots, curry leaves, and cold-pressed sesame oil.",
+      content: `## Bold Aroma Without Roasting 12 Whole Spices From Scratch
 
-Craving melt-in-the-mouth Malai Tikka on a weeknight? You do not need a clay oven or a dozen separate jars. Our **Smoked Malai Tikka Seasoning** already balances green cardamom, mace, roasted garlic, and kasuri methi.
+Traditional Chettinad cuisine balances star anise, fennel seeds, black pepper, coriander, and red chillies. With **Kusthi Chettinad Curry Powder**, every spice is already slow-roasted and stone-milled in the exact Karaikudi proportion.
 
-### Ingredients (Serves 3)
-- 350g paneer cubes or boneless chicken thighs
-- 3 tbsp thick hung curd (or Greek yogurt)
-- 2 tbsp fresh cream
-- 2 tbsp **Kusthi Smoked Malai Tikka Seasoning**
-- 1 tbsp melted ghee or neutral oil
-- Onion petals & bell pepper squares
+### Key Ingredients
+- 500g vegetables, mushrooms, paneer, or chicken
+- 2 tbsp **Kusthi Chettinad Curry Powder**
+- 1/2 tsp **Kusthi Turmeric Powder**
+- 15 shallots (finely sliced), 2 tomatoes, fresh curry leaves, and gingelly oil
 
-### Step-by-Step Method
-1. **Whisk the Marinade:** Combine hung curd, cream, melted ghee, and Kusthi Smoked Malai Tikka Seasoning into a glossy paste.
-2. **Coat & Rest:** Fold in the paneer and vegetables; marinate for 20 minutes.
-3. **Sear on High Heat:** Heat a heavy cast-iron tawa until smoking lightly. Sear skewers or cubes 3 minutes per side until blistered and golden.
-4. **Finish:** Brush with butter, squeeze fresh lime, and serve with mint chutney.`,
-      cover_image: "/images/recipe-biryani.svg",
-      author_name: "Kusthi Culinary Kitchen",
-      read_time_minutes: 5,
-      tags: "malai-tikka,tawa-recipe,quick-dinner,seasoning",
-      featured_product_slugs: "smoked-malai-tikka-seasoning,tellicherry-bold-black-pepper"
+### Method
+1. Temper mustard seeds, curry leaves, and shallots in warm gingelly oil until golden.
+2. Add ginger-garlic paste, tomatoes, **Turmeric Powder**, and **Chettinad Curry Powder**.
+3. Cook until oil separates, fold in your protein or vegetables, and finish with a crack of **Coarse Ground Black Pepper**.`,
+      cover_image: "/images/products/chettinad-curry-powder.jpg",
+      author_name: "Kusthi Culinary Kitchen, Chennai",
+      read_time_minutes: 4,
+      tags: "chettinad,curry,south-indian,recipes",
+      featured_product_slugs: "chettinad-curry-powder,turmeric-powder",
     },
     {
-      title: "The Akhada Tradition: Turmeric, Black Pepper & Recovery",
-      slug: "akhada-tradition-turmeric-black-pepper-recovery",
+      title: "Mild Chilli vs Ultra Hot Chilli vs Crushed Chilli Flakes",
+      slug: "mild-vs-ultra-hot-vs-crushed-chilli",
+      category: "Spice Lore",
+      excerpt: "Choosing the right Kusthi chilli jar for vibrant crimson gravies, fiery Andhra stir-fries, or crisp tabletop heat.",
+      content: `## Not All Red Chillies Burn the Same
+
+Many commercial chilli powders mix low-grade chillies with artificial red dye. At Kusthi Spice, every chilli variant delivers pure natural colour and flavour:
+
+- **Chilli Powder – Mild:** Deep crimson hue with gentle, fruity warmth for everyday family curries and butter masala.
+- **Chilli Powder – Ultra Hot:** Milled from fiery Guntur chillies for bold, lingering heat in roasts and pickles.
+- **Crushed Chilli (Chilli Flakes):** Coarse flakes and seeds for finishing pizzas, eggs, garlic noodles, and sizzling tadkas.`,
+      cover_image: "/images/products/chilli-powder-ultra-hot.jpg",
+      author_name: "Kusthi Spice Sommelier",
+      read_time_minutes: 3,
+      tags: "chilli-powder,guntur,mild-chilli,chilli-flakes",
+      featured_product_slugs: "chilli-powder-mild,chilli-powder-ultra-hot,crushed-chilli-flakes",
+    },
+    {
+      title: "Why True Ceylon Cinnamon & Pure Turmeric Belong in Your Daily Ritual",
+      slug: "ceylon-cinnamon-and-turmeric-daily-ritual",
       category: "Health & Vitality",
-      excerpt: "For centuries, Indian wrestlers paired Lakadong-grade turmeric with crushed Malabar peppercorns. Modern science explains why.",
-      content: `## Ancient Kitchen Wisdom Meets Bioavailability
+      excerpt: "Treat your body like a temple: why switching from cassia bark to Ceylon Cinnamon and filler-free Turmeric transforms daily nutrition.",
+      content: `## Treat Your Body Like a Temple
 
-Inside traditional Indian akhadas, recovery after dawn training centered around warm milk infused with fresh haldi, crushed black pepper, cardamom, and almonds.
+Pure spices are whole-food nourishment when milled without starch fillers, chalk, or artificial dyes.
 
-### Why Piperine Unlocks Curcumin
-
-Curcumin—the active golden compound in Lakadong turmeric—is poorly absorbed on its own. **Piperine** in Tellicherry black pepper slows down rapid breakdown in the liver, increasing curcumin bioavailability dramatically.
-
-### Daily Golden Recovery Ritual
-- Warm 1 cup of dairy or oat milk gently (do not boil furiously).
-- Whisk in **1 tsp Pehlwan Golden Haldi-Pepper Elixir** or **1/2 tsp Lakadong Turmeric + a fresh crack of Tellicherry Black Pepper**.
-- Sweeten lightly with jaggery or raw honey and sip warm before bed.`,
-      cover_image: "/images/spice-jar-studio.svg",
-      author_name: "Dr. Meera Kulkarni",
+1. **Ceylon Cinnamon Powder:** True Sri Lankan cinnamon has delicate floral sweetness and ultra-low coumarin levels compared to common cassia.
+2. **Turmeric Powder + Black Pepper:** Pairing pure golden turmeric with a pinch of **Black Pepper Powder** naturally enhances curcumin absorption.`,
+      cover_image: "/images/products/ceylon-cinnamon-powder.jpg",
+      author_name: "Kusthi Wellness Desk",
       read_time_minutes: 4,
-      tags: "wellness,turmeric,black-pepper,akhada",
-      featured_product_slugs: "pehlwan-golden-haldi-pepper-elixir,lakadong-high-curcumin-turmeric"
-    }
+      tags: "turmeric,ceylon-cinnamon,black-pepper,purity",
+      featured_product_slugs: "turmeric-powder,ceylon-cinnamon-powder,black-pepper-powder",
+    },
   ];
 
   for (const b of blogs) {
@@ -496,8 +603,7 @@ Curcumin—the active golden compound in Lakadong turmeric—is poorly absorbed 
       `INSERT INTO blog_posts (
         title, slug, category, excerpt, content, cover_image, author_name, read_time_minutes,
         tags, featured_product_slugs, is_published, published_at, meta_title, meta_description, meta_keywords
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), ?, ?, ?)
-      ON DUPLICATE KEY UPDATE title = VALUES(title), excerpt = VALUES(excerpt)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), ?, ?, ?)`,
       [
         b.title,
         b.slug,
@@ -511,52 +617,30 @@ Curcumin—the active golden compound in Lakadong turmeric—is poorly absorbed 
         b.featured_product_slugs,
         `${b.title} | Kusthi Spice Journal`,
         b.excerpt,
-        b.tags
+        b.tags,
       ]
     );
   }
 
-  // Seed testimonials
-  const [[testCount]] = await connection.query("SELECT COUNT(*) AS cnt FROM testimonials");
-  if (testCount.cnt === 0) {
-    await connection.execute(
-      `INSERT INTO testimonials (customer_name, customer_role, quote, rating, product_name, sort_order, is_active) VALUES
-      ('Vikramaditya Sen', 'Home Chef, Kolkata', 'The Akhada Garam Masala smells like my grandmother roasting whole spices on a Sunday morning. Nothing on supermarket shelves comes close.', 5, 'Akhada Royal Garam Masala', 1, 1),
-      ('Neha Kapoor', 'Nutrition Coach, Mumbai', 'I switched all my clients to Kusthi Lakadong Turmeric. The deep amber color and potency in morning golden milk is unmistakable.', 5, 'Lakadong High-Curcumin Turmeric', 2, 1),
-      ('Siddharth Nair', 'Food Stylist, Kochi', 'Tellicherry peppercorns that actually burst with citrusy heat instead of dust. Plus the airtight glass jars keep my spice rack spotless.', 5, 'Tellicherry Bold Black Pepper', 3, 1),
-      ('Priyanka Verma', 'Verified Buyer, Delhi', 'Bought the Kusthi Kitchen Master Box as a housewarming gift and immediately ordered a second one for our own kitchen.', 5, 'The Kusthi Kitchen Master Box', 4, 1)`
-    );
-  }
+  // Authentic Testimonials
+  await connection.execute(
+    `INSERT INTO testimonials (customer_name, customer_role, quote, rating, product_name, sort_order, is_active) VALUES
+    ('Karthik Subramanian', 'Home Chef, Chennai', 'The Chettinad Curry Powder and Sambar Powder taste freshly roasted from a traditional home kitchen. Zero artificial colour and incredible aroma.', 5, 'Chettinad Curry Powder', 1, 1),
+    ('Priya Natarajan', 'Verified Buyer, Bengaluru', 'Switched our whole pantry to Kusthi Turmeric Powder and Coriander Powder. The airtight 100g jars stay fresh for months.', 5, 'Turmeric Powder', 2, 1),
+    ('Daniel Thomas', 'Melbourne, Australia', 'Having export-grade Ceylon Cinnamon and Coarse Ground Black Pepper with full ISO 22000 certification gives complete peace of mind.', 5, 'Ceylon Cinnamon Powder', 3, 1),
+    ('Meenakshi Iyer', 'Verified Buyer, Mumbai', 'Both Mild and Ultra Hot Chilli Powders are phenomenal—vivid natural red curry colour with zero chemical aftertaste.', 5, 'Chilli Powder – Mild', 4, 1)`
+  );
 
-  // Seed coupons
+  // Coupons
   await connection.execute(
     `INSERT INTO coupons (code, description, discount_type, discount_value, min_order_inr, max_discount_inr, is_active)
      VALUES
      ('KUSTHI10', '10% off on orders above ₹299', 'percent', 10.00, 299.00, 300.00, 1),
-     ('AKHADA100', 'Flat ₹100 off on orders above ₹799', 'flat', 100.00, 799.00, 100.00, 1)
+     ('TEMPLE100', 'Flat ₹100 off on orders above ₹799', 'flat', 100.00, 799.00, 100.00, 1)
      ON DUPLICATE KEY UPDATE description = VALUES(description)`
   );
 
-  // Seed SEO pages
-  const seoPages = [
-    ["/", "Kusthi Spice | Artisanal Single-Origin Indian Spices & Blends", "Shop cold-ground Lakadong turmeric, Akhada royal garam masala, Tellicherry black pepper, and chef-crafted seasonings.", "indian spices, garam masala, lakadong turmeric, kusthi spice"],
-    ["/shop", "Shop All Spices, Masalas & Seasonings | Kusthi Spice", "Browse our complete collection of single-origin whole spices, stone-inspired masalas, gourmet sprinklers, and curated combos.", "buy spices online, gourmet seasonings, masala combos"],
-    ["/blog", "The Spice Journal & Recipes | Kusthi Spice", "Explore authentic Indian recipes, kitchen hacks, sourcing stories, and spice wellness guides.", "indian recipes, spice blog, turmeric benefits, biryani recipe"],
-    ["/about", "Our Heritage & Sourcing Story | Kusthi Spice", "Born from the discipline of traditional Indian akhadas and single-origin farm partnerships.", "about kusthi spice, farm to kitchen spices, pure spices"],
-    ["/contact", "Contact Us & Bulk Inquiries | Kusthi Spice", "Reach out for customer care, corporate gifting, or restaurant bulk spice partnerships.", "contact kusthi spice, spice wholesale, corporate spice gifts"]
-  ];
-
-  for (const s of seoPages) {
-    await connection.execute(
-      `INSERT INTO seo_pages (route_path, page_title, meta_description, meta_keywords)
-       VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE page_title = VALUES(page_title)`,
-      s
-    );
-  }
-
-  console.log("Seed completed successfully.");
-  console.log(`Admin login -> Email: ${adminEmail} | Password: ${adminPass}`);
+  console.log("Seeded 3 categories and 15 Kusthi Spice products cleanly.");
   await connection.end();
 }
 

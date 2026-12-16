@@ -171,15 +171,16 @@ export async function getProducts(filters?: {
   }
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+export async function getProductBySlug(slugOrId: string): Promise<Product | null> {
   try {
+    const isNumericId = /^\d+$/.test(slugOrId);
     const row = await queryOne<Omit<Product, "variants">>(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug
        FROM products p
        JOIN categories c ON c.id = p.category_id
-       WHERE p.slug = ? AND p.is_active = 1
+       WHERE ${isNumericId ? "p.id = ?" : "p.slug = ?"} AND p.is_active = 1
        LIMIT 1`,
-      [slug]
+      [isNumericId ? Number(slugOrId) : slugOrId]
     );
     if (!row) return null;
     const [withVariants] = await attachVariants([row]);

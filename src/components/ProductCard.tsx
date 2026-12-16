@@ -17,8 +17,8 @@ export function ProductCard({ product }: { product: Product }) {
   const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   return <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E8E1D4] bg-[#FFFEFA] transition duration-300 hover:-translate-y-1 hover:border-[#C9B37D] hover:shadow-[0_16px_36px_rgba(36,49,34,.12)]">
-    <Link href={`/products/${product.slug}`} className="relative block aspect-square overflow-hidden bg-[#F1EBDD]">
-      <img src={product.image_url} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>
+    <Link href={`/products/${product.slug}`} className="relative block aspect-[4/4.6] overflow-hidden bg-white p-3 sm:p-4">
+      <img src={product.image_url} alt={product.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"/>
       {product.badge && <span className="absolute left-3 top-3 rounded-full bg-[#17382A] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.14em] text-[#F4D99B]">{product.badge}</span>}
       {discountPct > 0 && <span className="absolute right-3 top-3 rounded-full bg-[#F6E8C8] px-2.5 py-1.5 text-[9px] font-bold text-[#694822]">{discountPct}% off</span>}
       <span className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-[#FFFEFA] text-[#17382A] opacity-0 shadow transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"><ShoppingBag className="h-4 w-4"/></span>

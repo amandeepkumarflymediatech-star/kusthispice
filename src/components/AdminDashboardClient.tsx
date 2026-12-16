@@ -19,6 +19,7 @@ import type { AdminSessionPayload } from "@/lib/auth";
 import type { OrderRecord } from "@/lib/types";
 import { AdminBlogTab } from "./admin/AdminBlogTab";
 import { AdminOrdersTab } from "./admin/AdminOrdersTab";
+import { AdminPagination, usePagination } from "./admin/AdminPagination";
 import { AdminProductsTab } from "./admin/AdminProductsTab";
 import { AdminSettingsTab } from "./admin/AdminSettingsTab";
 
@@ -61,6 +62,8 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
       .catch(() => {});
   }, [tab]);
 
+  const recentOrdersPager = usePagination(overview.recentOrders || [], 5);
+
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
     router.push("/admin/login");
@@ -80,15 +83,15 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
 
   return (
     <div className="min-h-screen bg-[#FAF7F0] flex flex-col lg:flex-row">
-      <aside className="w-full lg:w-64 bg-[#0B1F14] text-[#FAF7F0] p-5 flex flex-col justify-between shrink-0">
+      <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-[#0B1F14] text-[#FAF7F0] p-5 flex flex-col justify-between shrink-0">
         <div>
           <div className="flex items-center gap-3 pb-6 border-b border-white/10">
             <img
               src="/images/kusthi-logo.png"
               alt="Kusthi"
-              className="w-10 h-10 rounded-full bg-white p-0.5 object-contain"
+              className="w-10 h-10 rounded-full bg-white p-0.5 object-contain shrink-0"
             />
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="font-serif-display text-lg font-bold text-[#D4A24C]">
                 Kusthi Admin
               </div>
@@ -96,12 +99,15 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
             </div>
           </div>
 
-          <nav className="mt-5 grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+          <nav className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  setTab(item.id);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-left ${
                   tab === item.id
                     ? "bg-[#143322] text-[#D4A24C] border border-[#D4A24C]/40"
@@ -109,18 +115,18 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
                 }`}
               >
                 <item.icon className="w-4 h-4 shrink-0" />
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </button>
             ))}
           </nav>
         </div>
 
-        <div className="pt-6 mt-6 border-t border-white/10 space-y-2">
+        <div className="pt-4 mt-6 border-t border-white/10 space-y-1.5">
           <Link
             href="/"
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs text-[#DCE5DF] hover:bg-white/5"
           >
-            <ExternalLink className="w-4 h-4 text-[#D4A24C]" />
+            <ExternalLink className="w-4 h-4 text-[#D4A24C] shrink-0" />
             View Live Storefront
           </Link>
           <button
@@ -128,13 +134,13 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
             onClick={logout}
             className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs text-[#FFB8A3] hover:bg-white/5"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 shrink-0" />
             Sign Out
           </button>
         </div>
       </aside>
 
-      <main className="flex-1 p-6 lg:p-10 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-6 lg:p-10">
         {tab === "overview" && (
           <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -193,25 +199,37 @@ export function AdminDashboardClient({ admin }: { admin: AdminSessionPayload }) 
               ))}
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E4DCCB] p-6">
-              <h2 className="font-serif-display text-xl font-bold text-[#143322] mb-4">
-                Recent Orders
-              </h2>
+            <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+              <div className="p-6 pb-4">
+                <h2 className="font-serif-display text-xl font-bold text-[#143322]">
+                  Recent Orders
+                </h2>
+              </div>
               {(overview.recentOrders || []).length === 0 ? (
-                <p className="text-sm text-[#5A665E]">No orders recorded yet.</p>
+                <p className="px-6 pb-6 text-sm text-[#5A665E]">No orders recorded yet.</p>
               ) : (
-                <div className="divide-y divide-[#F2ECE0]">
-                  {(overview.recentOrders || []).map((o) => (
-                    <div key={o.id} className="py-3 flex justify-between text-sm">
-                      <span>
-                        <strong>#{o.order_number}</strong> · {o.customer_name}
-                      </span>
-                      <span className="font-semibold">
-                        ₹{Number(o.total_inr).toFixed(0)} ({o.payment_status})
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="px-6 divide-y divide-[#F2ECE0]">
+                    {recentOrdersPager.pagedItems.map((o) => (
+                      <div key={o.id} className="py-3 flex justify-between text-sm">
+                        <span>
+                          <strong>#{o.order_number}</strong> · {o.customer_name}
+                        </span>
+                        <span className="font-semibold">
+                          ₹{Number(o.total_inr).toFixed(0)} ({o.payment_status})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <AdminPagination
+                    page={recentOrdersPager.page}
+                    totalPages={recentOrdersPager.totalPages}
+                    totalItems={recentOrdersPager.totalItems}
+                    pageSize={recentOrdersPager.pageSize}
+                    onPageChange={recentOrdersPager.setPage}
+                    onPageSizeChange={recentOrdersPager.setPageSize}
+                  />
+                </>
               )}
             </div>
           </div>

@@ -65,11 +65,11 @@ export default async function BlogIndexPage({
               href={`/blog/${post.slug}`}
               className="group bg-white rounded-xl border border-[#E5E5E5] overflow-hidden flex flex-col hover:shadow-lg transition-all"
             >
-              <div className="aspect-[16/10] bg-[#F7F7F7] overflow-hidden">
+              <div className="aspect-[16/10] bg-white p-4 overflow-hidden border-b border-[#F0F0F0]">
                 <img
                   src={post.cover_image}
                   alt={post.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">

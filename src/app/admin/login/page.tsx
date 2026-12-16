@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Default from .env (ChangeMe123!)"
+              placeholder="Enter admin password"
               className="w-full px-4 py-3 rounded-xl border border-[#E4DCCB] bg-white text-sm outline-none focus:border-[#143322]"
             />
           </div>
