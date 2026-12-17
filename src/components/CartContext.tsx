@@ -8,7 +8,11 @@ interface CartContextValue {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  addItem: (
+    item: Omit<CartItem, "quantity">,
+    quantity?: number,
+    openDrawer?: boolean
+  ) => void;
   updateQuantity: (variantId: number, quantity: number) => void;
   removeItem: (variantId: number) => void;
   clearCart: () => void;
@@ -49,7 +53,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
-    const addItem = (incoming: Omit<CartItem, "quantity">, quantity = 1) => {
+    const addItem = (
+      incoming: Omit<CartItem, "quantity">,
+      quantity = 1,
+      openDrawer = true
+    ) => {
       setItems((prev) => {
         const existing = prev.find((i) => i.variantId === incoming.variantId);
         if (existing) {
@@ -61,7 +69,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
         return [...prev, { ...incoming, quantity }];
       });
-      setIsOpen(true);
+      if (openDrawer) setIsOpen(true);
     };
 
     const updateQuantity = (variantId: number, quantity: number) => {

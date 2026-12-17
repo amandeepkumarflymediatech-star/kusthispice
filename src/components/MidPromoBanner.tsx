@@ -203,18 +203,18 @@ export function MidPromoBanner({
           touchStartX.current = null;
         }}
       >
-        <div className="relative rounded-2xl overflow-hidden bg-[#1B1410]">
+        <div className="relative rounded-2xl overflow-hidden bg-white">
           {isImageOnly ? (
             <Link
               href={targetHref}
               aria-label={active.cta_label || "View promotion"}
-              className="group block relative w-full overflow-hidden"
+              className="group block relative w-full bg-white overflow-hidden"
             >
               <img
                 key={active.id}
                 src={active.image_url}
                 alt={active.subtitle || active.cta_label || "Kusthi Spice Offer Banner"}
-                className="block w-full h-auto max-h-[560px] object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.01]"
+                className="block w-full h-auto max-h-[560px] object-contain mx-auto rounded-2xl transition-transform duration-700 group-hover:scale-[1.01]"
               />
             </Link>
           ) : (

@@ -67,7 +67,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
   return (
     <section
       data-gsap-skip
-      className="relative w-full overflow-hidden bg-[#18120E] select-none"
+      className="relative w-full overflow-hidden bg-white select-none"
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -86,7 +86,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
           <Link
             href={targetHref}
             aria-label={active.cta_label || "View featured collection"}
-            className="block relative w-full bg-[#111111] group overflow-hidden"
+            className="block relative w-full bg-white group overflow-hidden"
           >
             <img
               key={active.id}

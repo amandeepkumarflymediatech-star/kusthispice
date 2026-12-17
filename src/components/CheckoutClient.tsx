@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, HelpCircle, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, HelpCircle, Plus, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartContext";
+import type { Product } from "@/lib/types";
 
 const INDIAN_STATES = [
   "Maharashtra",
@@ -27,12 +28,14 @@ export function CheckoutClient({
   freeShippingThreshold,
   shippingFee,
   cancelled,
+  suggestions = [],
 }: {
   freeShippingThreshold: number;
   shippingFee: number;
   cancelled?: boolean;
+  suggestions?: Product[];
 }) {
-  const { items, subtotal } = useCart();
+  const { items, subtotal, addItem } = useCart();
 
   const [email, setEmail] = useState("");
   const [emailOffers, setEmailOffers] = useState(true);
@@ -170,24 +173,116 @@ export function CheckoutClient({
     }
   }
 
+  const recommendedProducts = useMemo(() => {
+    const cartProductIds = new Set(items.map((i) => i.productId));
+    return suggestions
+      .filter((p) => !cartProductIds.has(p.id) && p.variants && p.variants.length > 0)
+      .slice(0, 4);
+  }, [items, suggestions]);
+
+  function addSuggestedProduct(product: Product) {
+    const v =
+      product.variants.find((item) => item.is_default === 1) || product.variants[0];
+    if (!v) return;
+    addItem(
+      {
+        productId: product.id,
+        variantId: v.id,
+        slug: product.slug,
+        name: product.name,
+        variantLabel: v.label,
+        sku: v.sku,
+        price: Number(v.price_inr),
+        mrp: Number(v.mrp_inr),
+        imageUrl: product.image_url,
+      },
+      1,
+      false
+    );
+  }
+
   if (items.length === 0) {
     return (
-      <div className="max-w-lg mx-auto my-16 px-4 text-center space-y-4">
-        <div className="w-14 h-14 rounded-full bg-[#F5F5F5] mx-auto flex items-center justify-center">
-          <ShoppingBag className="w-6 h-6 text-[#666666]" />
+      <div className="max-w-5xl mx-auto my-12 px-4 sm:px-8 space-y-12">
+        <div className="max-w-lg mx-auto text-center space-y-4">
+          <div className="w-14 h-14 rounded-full bg-[#F5F5F5] mx-auto flex items-center justify-center">
+            <ShoppingBag className="w-6 h-6 text-[#666666]" />
+          </div>
+          <h1 className="font-serif-display text-3xl font-bold text-[#111111]">
+            Your cart is empty
+          </h1>
+          <p className="text-sm text-[#666666]">
+            Add pure spices or masala blends to your cart before checking out.
+          </p>
+          <Link
+            href="/collections/products"
+            className="inline-block px-7 py-3 rounded-md bg-[#111111] text-white text-sm font-semibold hover:bg-black"
+          >
+            Continue shopping
+          </Link>
         </div>
-        <h1 className="font-serif-display text-3xl font-bold text-[#111111]">
-          Your cart is empty
-        </h1>
-        <p className="text-sm text-[#666666]">
-          Add spices or masala combos to your cart before checking out.
-        </p>
-        <Link
-          href="/shop"
-          className="inline-block px-7 py-3 rounded-md bg-[#111111] text-white text-sm font-semibold hover:bg-black"
-        >
-          Continue shopping
-        </Link>
+
+        {recommendedProducts.length > 0 && (
+          <div className="pt-8 border-t border-[#E5E5E5] space-y-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A5C2E]">
+                  Recommended for Your Pantry
+                </p>
+                <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#111111]">
+                  Popular Kusthi Spices
+                </h2>
+              </div>
+              <Link
+                href="/collections/products"
+                className="text-xs font-bold text-[#111111] hover:text-[#8A5C2E] underline underline-offset-4"
+              >
+                View all →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {recommendedProducts.map((p) => {
+                const v =
+                  p.variants.find((item) => item.is_default === 1) || p.variants[0];
+                if (!v) return null;
+                return (
+                  <div
+                    key={p.id}
+                    className="rounded-xl border border-[#E5E5E5] bg-white p-3.5 flex flex-col justify-between space-y-3"
+                  >
+                    <Link href={`/products/${p.slug}`} className="block space-y-2.5 group">
+                      <div className="aspect-square rounded-lg bg-white overflow-hidden flex items-center justify-center">
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs sm:text-sm font-bold text-[#111111] line-clamp-1">
+                          {p.name}
+                        </div>
+                        <div className="text-[11px] text-[#666666]">{v.label}</div>
+                      </div>
+                    </Link>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0F0F0]">
+                      <span className="text-xs sm:text-sm font-bold text-[#111111]">
+                        ₹{Number(v.price_inr).toFixed(0)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => addSuggestedProduct(p)}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#111111] hover:bg-black px-3 py-1.5 text-[11px] font-bold text-white transition-colors"
+                      >
+                        <Plus className="w-3 h-3" /> Add
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -295,6 +390,80 @@ export function CheckoutClient({
           </div>
         </div>
       </div>
+
+      {/* Product Suggestions Upsell */}
+      {recommendedProducts.length > 0 && (
+        <div className="pt-5 border-t border-[#E5E5E5] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#111111]">
+                Frequently Paired Spices
+              </h3>
+              {subtotal < freeShippingThreshold ? (
+                <p className="text-[11px] text-[#8A5C2E] font-medium mt-0.5">
+                  Add ₹{Math.max(0, freeShippingThreshold - subtotal).toFixed(0)} more to unlock free shipping
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#666666] mt-0.5">
+                  Complete your kitchen rack with 1 click
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {recommendedProducts.slice(0, 3).map((p) => {
+              const v =
+                p.variants.find((item) => item.is_default === 1) || p.variants[0];
+              if (!v) return null;
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center gap-3 rounded-xl border border-[#E5E5E5] bg-white p-2.5"
+                >
+                  <Link
+                    href={`/products/${p.slug}`}
+                    className="w-12 h-12 rounded-lg bg-white overflow-hidden shrink-0 flex items-center justify-center"
+                  >
+                    <img
+                      src={p.image_url}
+                      alt={p.name}
+                      className="w-full h-full object-contain"
+                    />
+                  </Link>
+                  <div className="flex-1 min-w-0">
+                    <Link
+                      href={`/products/${p.slug}`}
+                      className="block text-xs font-bold text-[#111111] hover:text-[#8A5C2E] truncate"
+                    >
+                      {p.name}
+                    </Link>
+                    <div className="text-[11px] text-[#666666] flex items-center gap-1.5 mt-0.5">
+                      <span>{v.label}</span>
+                      <span>·</span>
+                      <span className="font-bold text-[#111111]">
+                        ₹{Number(v.price_inr).toFixed(0)}
+                      </span>
+                      {Number(v.mrp_inr) > Number(v.price_inr) && (
+                        <span className="line-through text-[#999999]">
+                          ₹{Number(v.mrp_inr).toFixed(0)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addSuggestedProduct(p)}
+                    className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#111111] hover:bg-black px-3 py-1.5 text-[11px] font-bold text-white transition-colors"
+                  >
+                    <Plus className="w-3 h-3" /> Add
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -684,7 +853,7 @@ export function CheckoutClient({
 
         {/* Right Tinted Summary Column (Desktop) */}
         <aside className="hidden lg:block lg:col-span-5 bg-[#F5F5F5] border-l border-[#E5E5E5]">
-          <div className="sticky top-6 max-w-[460px] px-10 py-10">
+          <div className="sticky top-28 max-w-[460px] px-10 py-10">
             {OrderSummaryBody}
           </div>
         </aside>
