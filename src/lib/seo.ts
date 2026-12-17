@@ -2,7 +2,26 @@ import type { Metadata } from "next";
 import { getSeoPageOverride, getSiteSettings, normalizeSeoRoutePath } from "./queries";
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\/+$/, "");
+
+  if (!raw) {
+    return "http://localhost:3000";
+  }
+
+  const withProtocol = /^https?:\/\//i.test(raw)
+    ? raw
+    : /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(raw)
+    ? `http://${raw}`
+    : `https://${raw}`;
+
+  try {
+    return new URL(withProtocol).origin;
+  } catch {
+    return "http://localhost:3000";
+  }
 }
 
 export async function buildPageMetadata(options: {
@@ -25,13 +44,21 @@ export async function buildPageMetadata(options: {
   const keywords = override?.meta_keywords || options.keywords || settings.default_meta_keywords;
   const ogTitle = override?.og_title || title;
   const ogDescription = override?.og_description || description;
-  const image = override?.og_image || options.image || settings.default_og_image;
+  const image = override?.og_image || options.image || settings.default_og_image || "/images/kusthi-logo.png";
   const siteUrl = getSiteUrl();
-  const absoluteImage = image.startsWith("http") ? image : `${siteUrl}${image}`;
+  const normalizedImagePath = image.startsWith("/") ? image : `/${image}`;
+  const absoluteImage = /^https?:\/\//i.test(image) ? image : `${siteUrl}${normalizedImagePath}`;
   const canonicalUrl = normalizedRoute ? `${siteUrl}${normalizedRoute}` : siteUrl;
 
+  let metadataBase: URL | undefined;
+  try {
+    metadataBase = new URL(siteUrl);
+  } catch {
+    metadataBase = undefined;
+  }
+
   return {
-    metadataBase: new URL(siteUrl),
+    ...(metadataBase ? { metadataBase } : {}),
     title,
     description,
     keywords: keywords ? keywords.split(",").map((k) => k.trim()).filter(Boolean) : undefined,
