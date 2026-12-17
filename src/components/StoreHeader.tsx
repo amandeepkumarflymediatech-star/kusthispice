@@ -20,15 +20,21 @@ import type { BlogPost, Category, Product, SiteSettingsMap } from "@/lib/types";
 interface Props {
   settings: SiteSettingsMap;
   categories: Category[];
+  featuredProducts?: Product[];
   initialCustomer?: { name: string; email: string; avatarUrl?: string | null } | null;
 }
 
-const TRENDING_TERMS = ["Turmeric", "Garam Masala", "Malai Tikka", "Black Pepper", "Biryani"];
+const TRENDING_TERMS = ["Turmeric", "Garam Masala", "Ceylon Cinnamon", "Black Pepper", "Chettinad"];
 
-export function StoreHeader({ settings, categories, initialCustomer = null }: Props) {
+export function StoreHeader({
+  settings,
+  categories,
+  featuredProducts = [],
+  initialCustomer = null,
+}: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const { itemCount, subtotal, openCart } = useCart();
+  const { itemCount, openCart } = useCart();
 
   const [customer, setCustomer] = useState(initialCustomer);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -45,7 +51,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -119,45 +125,44 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
 
   return (
     <>
-      {/* Minimal Announcement Bar */}
+      {/* Top Crimson Announcement Strip */}
       {settings.announcement_text && (
-        <div className="bg-[#102A20] text-[#F8F1E2] border-b border-[#D9B56C]/20">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-center lg:justify-between gap-4 text-[11px] sm:text-xs">
+        <div className="bg-[#7B1818] text-white">
+          <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-10 h-8 flex items-center justify-center text-[11px] font-medium tracking-wide">
             <Link
-              href={settings.announcement_href || "/shop"}
-              className="inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity font-medium tracking-wide truncate"
+              href={settings.announcement_href || "/collections/products"}
+              className="inline-flex items-center gap-1.5 hover:opacity-85 transition-opacity truncate"
             >
               <span className="truncate">{settings.announcement_text}</span>
               <ArrowRight className="w-3 h-3 shrink-0" />
             </Link>
-
           </div>
         </div>
       )}
 
-      {/* Main sticky storefront navigation */}
+      {/* Clean Minimal White Sticky Navbar */}
       <header
-        className={`sticky top-0 z-40 bg-[#FCFAF5]/95 backdrop-blur-md transition-shadow duration-200 border-b border-[#E5DCC9] ${
-          scrolled ? "shadow-sm" : ""
+        className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EEEEEE] transition-shadow duration-200 ${
+          scrolled ? "shadow-[0_4px_20px_rgba(0,0,0,0.06)]" : ""
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 grid grid-cols-3 lg:flex items-center justify-between gap-2 lg:gap-6">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-10 h-16 sm:h-[70px] grid grid-cols-3 lg:flex items-center justify-between gap-2 lg:gap-6">
           {/* Left Zone: Mobile Menu + Search | Desktop Logo */}
           <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#111111] hover:bg-[#F5F5F5] active:scale-95 transition-all"
+              className="lg:hidden p-2 rounded-full text-[#111111] hover:bg-[#F5F5F5] active:scale-95 transition-all"
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-5 h-5" />
             </button>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#111111] hover:bg-[#F5F5F5] active:scale-95 transition-all"
+              className="lg:hidden p-2 rounded-full text-[#111111] hover:bg-[#F5F5F5] active:scale-95 transition-all"
               aria-label="Search spices and recipes"
             >
               <Search className="w-5 h-5" />
@@ -165,36 +170,44 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
 
             <Link
               href="/"
-              className="hidden lg:flex items-center gap-3 group shrink-0 py-1"
+              className="hidden lg:flex items-center shrink-0 py-1"
               aria-label="Kusthi Spice Home"
             >
               <img
                 src="/images/kusthi-logo.png"
                 alt="Kusthi Spice"
-                className="h-14 xl:h-16 w-auto object-contain group-hover:scale-105 transition-transform"
+                className="h-12 xl:h-14 w-auto object-contain hover:opacity-90 transition-opacity"
               />
             </Link>
           </div>
 
-          {/* Center Zone: Mobile Centered Crest | Desktop Nav */}
+          {/* Center Zone: Mobile Logo | Desktop Navigation */}
           <div className="flex justify-center lg:hidden">
-            <Link href="/" className="flex items-center justify-center group py-1">
+            <Link href="/" className="flex items-center justify-center py-1">
               <img
                 src="/images/kusthi-logo.png"
                 alt="Kusthi Spice"
-                className="h-12 sm:h-14 w-auto object-contain"
+                className="h-11 sm:h-12 w-auto object-contain"
               />
             </Link>
           </div>
 
           <nav
-            className="hidden lg:flex items-center gap-6 xl:gap-8 text-[13.5px] font-medium text-[#405443]"
+            className="hidden lg:flex items-center gap-7 xl:gap-9 text-[13px] font-medium text-[#333333]"
             aria-label="Primary Navigation"
           >
-            <Link href="/" className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#8A5C2E] ${isActive("/") ? "font-semibold text-[#17382A]" : ""}`}>
+            <Link
+              href="/"
+              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#111111] ${
+                isActive("/") ? "font-semibold text-[#111111]" : ""
+              }`}
+            >
               Home
-              {isActive("/") && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-[#A77A3F]" />}
+              {isActive("/") && (
+                <span className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#111111]" />
+              )}
             </Link>
+
             <div
               className="relative"
               onMouseEnter={() => setProductsMenuOpen(true)}
@@ -210,37 +223,128 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                 href="/collections/products"
                 aria-haspopup="true"
                 aria-expanded={productsMenuOpen}
-                className={`relative inline-flex items-center gap-1.5 py-2 whitespace-nowrap transition-colors hover:text-[#8A5C2E] ${isActive("/collections") || isActive("/shop") ? "font-semibold text-[#17382A]" : ""}`}
+                className={`relative inline-flex items-center gap-1 py-2 whitespace-nowrap transition-colors hover:text-[#111111] ${
+                  isActive("/collections") || isActive("/shop")
+                    ? "font-semibold text-[#111111]"
+                    : ""
+                }`}
               >
                 Products
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${productsMenuOpen ? "rotate-180" : ""}`} />
-                {(isActive("/collections") || isActive("/shop")) && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-[#A77A3F]" />}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    productsMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+                {(isActive("/collections") || isActive("/shop")) && (
+                  <span className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#111111]" />
+                )}
               </Link>
-              <div className={`absolute left-0 top-full z-50 w-72 pt-3 transition-all duration-200 ${productsMenuOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"}`}>
-                <div className="overflow-hidden rounded-xl border border-[#E5DCC9] bg-[#FFFEFA] p-2 shadow-[0_18px_45px_rgba(23,56,42,.16)]">
-                  <Link
-                    href="/collections/products"
-                    onClick={() => setProductsMenuOpen(false)}
-                    className="mb-1 flex items-center justify-between rounded-lg bg-[#F5F0E5] px-3 py-3 text-xs font-bold uppercase tracking-[.12em] text-[#17382A] transition-colors hover:bg-[#E9DFC9]"
-                  >
-                    Shop all products <ArrowRight className="h-4 w-4 text-[#8A5C2E]" />
-                  </Link>
-                  <div className="max-h-80 overflow-y-auto">
-                    {categories.map((category) => (
+
+              <div
+                className={`absolute left-1/2 -translate-x-1/2 top-full z-50 w-[680px] xl:w-[740px] max-w-[calc(100vw-2rem)] pt-3 transition-all duration-200 ${
+                  productsMenuOpen
+                    ? "visible translate-y-0 opacity-100"
+                    : "invisible -translate-y-1 opacity-0"
+                }`}
+              >
+                <div className="grid grid-cols-12 overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.12)]">
+                  {/* Left: Shop by Category */}
+                  <div className="col-span-5 bg-[#FAFAFA] border-r border-[#EEEEEE] p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+                        Shop by Category
+                      </div>
+                      <div className="space-y-1">
+                        {categories.map((category) => {
+                          const catImg =
+                            category.image_url && !category.image_url.includes("spice-jar-studio.svg")
+                              ? category.image_url
+                              : featuredProducts.find((p) => p.category_slug === category.slug)
+                                  ?.image_url || "/images/products/turmeric-powder.jpg";
+                          return (
+                            <Link
+                              key={category.id}
+                              href={`/collections/${category.slug}`}
+                              onClick={() => setProductsMenuOpen(false)}
+                              className="group flex items-center gap-3 rounded-xl border border-transparent p-2 transition-all hover:border-[#E5E5E5] hover:bg-white"
+                            >
+                              <img
+                                src={catImg}
+                                alt={category.name}
+                                className="h-10 w-10 rounded-lg bg-white p-1 object-contain border border-[#EEEEEE] shrink-0"
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-semibold text-[#111111]">
+                                  {category.name}
+                                </span>
+                                <span className="mt-0.5 block text-[10px] text-[#777777]">
+                                  {category.product_count ?? 0} spices
+                                </span>
+                              </span>
+                              <ArrowRight className="h-3.5 w-3.5 text-[#777777] opacity-0 transition-opacity group-hover:opacity-100 shrink-0" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <Link
+                      href="/collections/products"
+                      onClick={() => setProductsMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl bg-[#111111] hover:bg-black px-3.5 py-2.5 text-xs font-bold text-white transition-colors"
+                    >
+                      <span>View All Spices</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+
+                  {/* Right: Featured Spice Cards */}
+                  <div className="col-span-7 p-4 space-y-3 bg-white">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+                        Popular Picks
+                      </span>
                       <Link
-                        key={category.id}
-                        href={`/collections/${category.slug}`}
+                        href="/collections/products"
                         onClick={() => setProductsMenuOpen(false)}
-                        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F5F0E5]"
+                        className="text-[11px] font-semibold text-[#111111] hover:underline"
                       >
-                        <img src={category.image_url || "/images/products/turmeric-powder.jpg"} alt="" className="h-10 w-10 rounded-full bg-white p-0.5 object-contain" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-[#294333] group-hover:text-[#8A5C2E]">{category.name}</span>
-                          <span className="mt-0.5 block text-[10px] text-[#817765]">{category.product_count ?? 0} products</span>
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#B49A6A] opacity-0 transition-opacity group-hover:opacity-100" />
+                        Browse all →
                       </Link>
-                    ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {featuredProducts.slice(0, 4).map((p) => {
+                        const basePrice = Number(p.variants[0]?.price_inr || 0);
+                        return (
+                          <Link
+                            key={p.id}
+                            href={`/products/${p.slug}`}
+                            onClick={() => setProductsMenuOpen(false)}
+                            className="group flex items-center gap-3 rounded-xl border border-[#EEEEEE] bg-white p-2.5 transition-all hover:border-[#111111] hover:shadow-xs"
+                          >
+                            <div className="h-14 w-14 rounded-lg bg-[#FAFAFA] border border-[#F0F0F0] p-1 shrink-0 flex items-center justify-center">
+                              <img
+                                src={p.image_url}
+                                alt={p.name}
+                                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-semibold text-[#111111] line-clamp-1 group-hover:underline">
+                                {p.name}
+                              </div>
+                              <div className="text-[10px] text-[#777777] truncate mt-0.5">
+                                {p.variants[0]?.label || "100g Jar"}
+                              </div>
+                              <div className="text-xs font-bold text-[#111111] mt-1">
+                                ₹{basePrice.toFixed(0)}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -248,39 +352,50 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
 
             <Link
               href="/about"
-              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#8A5C2E] ${
-                isActive("/about") ? "text-[#17382A] font-semibold" : ""
+              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#111111] ${
+                isActive("/about") ? "font-semibold text-[#111111]" : ""
               }`}
             >
               About Us
               {isActive("/about") && (
-                <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-[#A77A3F]" />
+                <span className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#111111]" />
+              )}
+            </Link>
+
+            <Link
+              href="/blog"
+              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#111111] ${
+                isActive("/blog") ? "font-semibold text-[#111111]" : ""
+              }`}
+            >
+              Kusthi Recipes
+              {isActive("/blog") && (
+                <span className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#111111]" />
               )}
             </Link>
 
             <Link
               href="/contact"
-              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#8A5C2E] ${
-                isActive("/contact") ? "text-[#17382A] font-semibold" : ""
+              className={`relative py-2 whitespace-nowrap transition-colors hover:text-[#111111] ${
+                isActive("/contact") ? "font-semibold text-[#111111]" : ""
               }`}
             >
               Contact
               {isActive("/contact") && (
-                <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-[#A77A3F]" />
+                <span className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#111111]" />
               )}
             </Link>
           </nav>
 
-          {/* Right Zone: Search Pill, User Account, Cart */}
-          <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
+          {/* Right Zone: Clean Minimal Icon Strip */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#111111] text-xs text-[#666666] transition-colors"
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-full text-[#111111] hover:bg-[#F5F5F5] transition-colors"
               aria-label="Search spices and recipes"
             >
-              <Search className="w-4 h-4 text-[#111111]" />
-              <span className="hidden xl:inline">Search spices...</span>
+              <Search className="w-[18px] h-[18px]" />
             </button>
 
             {customer ? (
@@ -290,25 +405,21 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                   onClick={() => setAccountMenuOpen((o) => !o)}
                   aria-expanded={accountMenuOpen}
                   aria-label="Account and orders"
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-medium text-[#111111] transition-colors"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#111111] hover:bg-[#F5F5F5] transition-colors"
                 >
                   {customer.avatarUrl ? (
                     <img
                       src={customer.avatarUrl}
                       alt={customer.name || "Account"}
-                      className="w-5 h-5 rounded-full object-cover shrink-0"
+                      className="w-6 h-6 rounded-full object-cover border border-[#E5E5E5]"
                     />
                   ) : (
-                    <User className="w-4 h-4 shrink-0" />
+                    <User className="w-[18px] h-[18px]" />
                   )}
-                  <span className="hidden md:inline max-w-[110px] truncate">
-                    {customer.name || "Account"}
-                  </span>
-                  <ChevronDown className="w-3.5 h-3.5 hidden md:inline" />
                 </button>
 
                 {accountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-[#E5E5E5] shadow-xl py-2 z-50">
+                  <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-[#E5E5E5] shadow-xl py-2 z-50">
                     <div className="px-4 py-2 border-b border-[#F0F0F0]">
                       <div className="text-xs font-semibold text-[#111111] truncate">
                         {customer.name || "Customer"}
@@ -348,9 +459,9 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
               <Link
                 href="/login"
                 aria-label="Sign in or create account"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-medium text-[#111111] transition-colors"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#111111] hover:bg-[#F5F5F5] transition-colors"
               >
-                <User className="w-4 h-4 shrink-0" />
+                <User className="w-[18px] h-[18px]" />
               </Link>
             )}
 
@@ -358,13 +469,10 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
               type="button"
               onClick={openCart}
               aria-label="Open spice basket"
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#111111] text-white text-xs sm:text-sm font-medium hover:bg-black transition-all active:scale-95"
+              className="relative inline-flex items-center justify-center w-9 h-9 rounded-full text-[#111111] hover:bg-[#F5F5F5] transition-colors active:scale-95"
             >
-              <ShoppingBag className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">
-                {itemCount > 0 && subtotal > 0 ? `₹${subtotal.toFixed(0)}` : ""}
-              </span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[#111111] text-[11px] font-bold">
+              <ShoppingBag className="w-[18px] h-[18px]" />
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-white text-[10px] font-bold flex items-center justify-center">
                 {itemCount}
               </span>
             </button>
@@ -372,7 +480,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
         </div>
       </header>
 
-      {/* Mobile & Tablet Slide-Out Navigation Drawer */}
+      {/* Mobile & Tablet Slide-Out Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -381,29 +489,28 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
           />
           <aside className="relative w-[86vw] max-w-sm bg-white h-full flex flex-col justify-between overflow-y-auto shadow-2xl border-r border-[#E5E5E5]">
             <div>
-              <div className="px-5 py-4 bg-white text-[#111111] flex items-center justify-between border-b border-[#E5E5E5]">
+              <div className="px-5 py-4 bg-white text-[#111111] flex items-center justify-between border-b border-[#EEEEEE]">
                 <div className="flex items-center gap-2.5">
                   <img
                     src="/images/kusthi-logo.png"
                     alt="Kusthi Spice"
-                    className="h-11 w-auto object-contain"
+                    className="h-10 w-auto object-contain"
                   />
                   <span className="font-serif-display text-lg font-bold text-[#111111]">
-                    Kusthi Spice
+                    {settings.site_name}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-lg hover:bg-[#F5F5F5]"
+                  className="p-2 rounded-full hover:bg-[#F5F5F5]"
                   aria-label="Close navigation menu"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Drawer Quick Search */}
-              <div className="p-4 border-b border-[#E5E5E5]">
+              <div className="p-4 border-b border-[#EEEEEE]">
                 <button
                   type="button"
                   onClick={() => {
@@ -413,31 +520,56 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                   className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#F7F7F7] border border-[#E5E5E5] text-xs text-[#666666] text-left"
                 >
                   <Search className="w-4 h-4 text-[#111111]" />
-                  <span>Search turmeric, masalas, recipes...</span>
+                  <span>Search spices, masalas, recipes...</span>
                 </button>
               </div>
 
-              <div className="p-4 space-y-1 text-sm font-medium text-[#17382A]">
+              <div className="p-4 space-y-1 text-sm font-medium text-[#111111]">
                 {[
                   { label: "Home", href: "/" },
-                  { label: "Products", href: "/collections/products" },
+                  { label: "All Products", href: "/collections/products" },
                   { label: "About Us", href: "/about" },
+                  { label: "Kusthi Recipes", href: "/blog" },
+                  { label: "Track Order", href: "/track-order" },
                   { label: "Contact", href: "/contact" },
                 ].map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-lg px-3 py-3 transition-colors hover:bg-[#F5F0E5]"
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F5F5F5]"
                   >
                     <span>{item.label}</span>
-                    <ArrowRight className="h-4 w-4 text-[#8A5C2E]" />
+                    <ArrowRight className="h-4 w-4 text-[#777777]" />
                   </Link>
                 ))}
               </div>
+
+              {categories.length > 0 && (
+                <div className="px-4 pb-4 pt-2 border-t border-[#EEEEEE]">
+                  <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#777777]">
+                    Categories
+                  </div>
+                  <div className="space-y-1">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={`/collections/${cat.slug}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[#444444] hover:bg-[#F5F5F5]"
+                      >
+                        <span>{cat.name}</span>
+                        <span className="text-[11px] text-[#888888]">
+                          {cat.product_count ?? 0}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="p-4 border-t border-[#E5E5E5] bg-[#FAFAFA] grid grid-cols-2 gap-2.5">
+            <div className="p-4 border-t border-[#EEEEEE] bg-[#FAFAFA] grid grid-cols-2 gap-2.5">
               {customer ? (
                 <Link
                   href="/account"
@@ -475,7 +607,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
 
       {/* Live Search Overlay */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 px-3 sm:px-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setSearchOpen(false)}
@@ -488,7 +620,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Lakadong turmeric, garam masala, malai tikka..."
+                placeholder="Search turmeric, garam masala, Ceylon cinnamon..."
                 className="flex-1 text-sm sm:text-base outline-none bg-transparent text-[#111111]"
               />
               {searchQuery && (
@@ -531,9 +663,7 @@ export function StoreHeader({ settings, categories, initialCustomer = null }: Pr
                 </div>
               )}
 
-              {searching && (
-                <p className="text-sm text-[#666666]">Searching spices...</p>
-              )}
+              {searching && <p className="text-sm text-[#666666]">Searching spices...</p>}
               {!searching &&
                 searchQuery &&
                 searchResults.products.length === 0 &&

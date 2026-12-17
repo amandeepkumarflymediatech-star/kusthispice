@@ -16,7 +16,7 @@ export async function PATCH(
       `UPDATE blog_posts SET
         title = ?, slug = ?, category = ?, excerpt = ?, content = ?, cover_image = ?,
         author_name = ?, read_time_minutes = ?, tags = ?, featured_product_slugs = ?,
-        is_published = ?, published_at = COALESCE(published_at, ?),
+        is_published = ?, published_at = COALESCE(?, published_at, ?),
         meta_title = ?, meta_description = ?, meta_keywords = ?
        WHERE id = ?`,
       [
@@ -31,6 +31,7 @@ export async function PATCH(
         b.tags || null,
         b.featured_product_slugs || null,
         b.is_published ? 1 : 0,
+        b.published_at ? new Date(b.published_at) : null,
         b.is_published ? new Date() : null,
         b.meta_title || null,
         b.meta_description || null,

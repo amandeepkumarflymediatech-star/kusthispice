@@ -38,10 +38,10 @@ export function AdminOverviewTab() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif-display text-3xl font-bold text-[#143322]">
+          <h1 className="font-serif-display text-3xl font-bold text-[#111111]">
             Storefront Command Center
           </h1>
-          <p className="text-xs text-[#5A665E] mt-1">
+          <p className="text-xs text-[#666666] mt-1">
             Live overview of orders, spice catalog, blog articles, and store health.
           </p>
         </div>
@@ -49,7 +49,7 @@ export function AdminOverviewTab() {
           <span
             className={`px-3 py-1 rounded-full ${
               overview.health?.db.ok
-                ? "bg-[#E7F5EE] text-[#143322]"
+                ? "bg-[#E7F5EE] text-[#111111]"
                 : "bg-[#FCECE7] text-[#A82412]"
             }`}
           >
@@ -58,7 +58,7 @@ export function AdminOverviewTab() {
           <span
             className={`px-3 py-1 rounded-full ${
               overview.health?.stripeConfigured
-                ? "bg-[#E7F5EE] text-[#143322]"
+                ? "bg-[#E7F5EE] text-[#111111]"
                 : "bg-[#FFF4E5] text-[#7A5311]"
             }`}
           >
@@ -67,7 +67,7 @@ export function AdminOverviewTab() {
           <span
             className={`px-3 py-1 rounded-full ${
               overview.health?.smtpConfigured
-                ? "bg-[#E7F5EE] text-[#143322]"
+                ? "bg-[#E7F5EE] text-[#111111]"
                 : "bg-[#FFF4E5] text-[#7A5311]"
             }`}
           >
@@ -86,36 +86,36 @@ export function AdminOverviewTab() {
           <Link
             key={card.label}
             href={card.href}
-            className="bg-white rounded-2xl border border-[#E4DCCB] p-5 hover:border-[#D4A24C] transition-colors"
+            className="bg-white rounded-2xl border border-[#E5E5E5] p-5 hover:border-[#111111] transition-colors"
           >
-            <div className="text-xs font-semibold text-[#5A665E] uppercase">{card.label}</div>
-            <div className="font-serif-display text-3xl font-bold text-[#143322] mt-1">
+            <div className="text-xs font-semibold text-[#666666] uppercase">{card.label}</div>
+            <div className="font-serif-display text-3xl font-bold text-[#111111] mt-1">
               {card.val}
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
-        <div className="p-5 border-b border-[#F2ECE0] flex items-center justify-between">
-          <h2 className="font-serif-display text-xl font-bold text-[#143322]">
+      <div className="bg-white rounded-2xl border border-[#E5E5E5] overflow-hidden">
+        <div className="p-5 border-b border-[#EEEEEE] flex items-center justify-between">
+          <h2 className="font-serif-display text-xl font-bold text-[#111111]">
             Recent Orders
           </h2>
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#143322] hover:text-[#D4A24C]"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#111111] hover:text-[#111111]"
           >
             Manage All Orders <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {(overview.recentOrders || []).length === 0 ? (
-          <p className="p-6 text-sm text-[#5A665E]">No orders recorded yet.</p>
+          <p className="p-6 text-sm text-[#666666]">No orders recorded yet.</p>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#FAF7F0] text-xs uppercase text-[#5A665E]">
+                <thead className="bg-[#FAFAFA] text-xs uppercase text-[#666666]">
                   <tr>
                     <th className="p-3.5">Order #</th>
                     <th className="p-3.5">Customer</th>
@@ -124,24 +124,24 @@ export function AdminOverviewTab() {
                     <th className="p-3.5">Fulfillment</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2ECE0]">
+                <tbody className="divide-y divide-[#EEEEEE]">
                   {recentOrdersPager.pagedItems.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#FAF7F0]/60">
-                      <td className="p-3.5 font-bold text-[#143322]">#{o.order_number}</td>
+                    <tr key={o.id} className="hover:bg-[#FAFAFA]/60">
+                      <td className="p-3.5 font-bold text-[#111111]">#{o.order_number}</td>
                       <td className="p-3.5">
-                        <div className="font-semibold text-[#143322]">{o.customer_name}</div>
-                        <div className="text-xs text-[#5A665E]">{o.customer_email}</div>
+                        <div className="font-semibold text-[#111111]">{o.customer_name}</div>
+                        <div className="text-xs text-[#666666]">{o.customer_email}</div>
                       </td>
-                      <td className="p-3.5 font-bold text-[#143322]">
+                      <td className="p-3.5 font-bold text-[#111111]">
                         ₹{Number(o.total_inr).toFixed(0)}
                       </td>
                       <td className="p-3.5 text-xs">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF7F0] border border-[#E4DCCB] font-semibold uppercase">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] font-semibold uppercase">
                           {o.payment_status}
                         </span>
                       </td>
                       <td className="p-3.5 text-xs">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#E7F5EE] text-[#143322] font-semibold capitalize">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#E7F5EE] text-[#111111] font-semibold capitalize">
                           {o.fulfillment_status}
                         </span>
                       </td>

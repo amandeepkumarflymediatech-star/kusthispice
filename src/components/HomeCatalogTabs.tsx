@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { ProductCard } from "./ProductCard";
 import type { Category, Product } from "@/lib/types";
 
@@ -23,6 +24,7 @@ export function HomeCatalogTabs({
   ctaLabel?: string;
 }) {
   const [activeSlug, setActiveSlug] = useState<string>("all");
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const visibleProducts = useMemo(() => {
     const safeLimit = Math.max(1, Number.isFinite(limit) ? limit : 8);
@@ -42,18 +44,45 @@ export function HomeCatalogTabs({
       .slice(0, safeLimit);
   }, [activeSlug, products, defaultFilter, limit]);
 
+  useEffect(() => {
+    if (
+      !gridRef.current ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return;
+    }
+    const ctx = gsap.context(() => {
+      if (gridRef.current && gridRef.current.children.length > 0) {
+        gsap.fromTo(
+          gridRef.current.children,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.045,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      }
+    }, gridRef);
+    return () => ctx.revert();
+  }, [activeSlug]);
+
   const viewAllHref =
     activeSlug === "all" ? "/collections/products" : `/collections/${activeSlug}`;
 
   return (
-    <section className="bg-white py-12 sm:py-16">
+    <section className="bg-white py-10 sm:py-16">
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
         <h2 className="text-center font-serif-display text-2xl sm:text-3xl font-bold text-[#111111]">
           {title}
         </h2>
 
-        {/* Centered Icon + Label Tabs */}
-        <div className="mt-7 flex items-center justify-start sm:justify-center gap-6 sm:gap-9 overflow-x-auto pb-2 border-b border-[#EEEEEE]">
+        {/* Centered Icon + Label Tabs (Edge-to-edge scrollable on mobile/tablet) */}
+        <div className="mt-6 sm:mt-7 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start sm:justify-center gap-5 sm:gap-9 overflow-x-auto scrollbar-none pb-2 border-b border-[#EEEEEE]">
           <button
             type="button"
             onClick={() => setActiveSlug("all")}
@@ -111,23 +140,27 @@ export function HomeCatalogTabs({
           })}
         </div>
 
-        {/* Product Grid */}
+        {/* Responsive Product Grid */}
         {visibleProducts.length === 0 ? (
           <p className="py-12 text-center text-sm text-[#666666]">
             No spices in this category yet.
           </p>
         ) : (
-          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12">
+          <div
+            ref={gridRef}
+            data-gsap-skip
+            className="mt-7 sm:mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12"
+          >
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} variant="minimal" />
             ))}
           </div>
         )}
 
-        <div className="mt-10 text-center">
+        <div className="mt-9 sm:mt-10 text-center">
           <Link
             href={viewAllHref}
-            className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-black px-8 py-2.5 text-xs font-bold text-white transition-colors"
+            className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-black px-8 py-2.5 text-xs font-bold text-white transition-colors active:scale-95"
           >
             {ctaLabel}
           </Link>

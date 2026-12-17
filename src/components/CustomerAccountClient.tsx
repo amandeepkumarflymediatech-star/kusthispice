@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import gsap from "gsap";
 import {
   CheckCircle2,
+  Eye,
+  EyeOff,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -19,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "./CartContext";
+import { swalConfirm, swalError, swalToast } from "@/lib/swal";
 import type { OrderItemRecord, OrderRecord } from "@/lib/types";
 
 interface ExtendedOrderItem extends OrderItemRecord {
@@ -65,6 +69,7 @@ export function CustomerAccountClient() {
   const [tab, setTab] = useState<DashTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<ExtendedOrder[]>([]);
@@ -81,8 +86,36 @@ export function CustomerAccountClient() {
   // Password form
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
   const [pwdMsg, setPwdMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [savingPwd, setSavingPwd] = useState(false);
+
+  useEffect(() => {
+    if (
+      !panelRef.current ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return;
+    }
+    const ctx = gsap.context(() => {
+      if (panelRef.current) {
+        gsap.fromTo(
+          panelRef.current,
+          { y: 10, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.35,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      }
+    }, panelRef);
+    return () => ctx.revert();
+  }, [tab, loading]);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -138,7 +171,10 @@ export function CustomerAccountClient() {
     setSaving(false);
     if (res.ok) {
       setSavedMsg("Changes saved successfully.");
+      await swalToast("Account details saved");
       router.refresh();
+    } else {
+      await swalError("Save failed", "Could not update your details.");
     }
   }
 
@@ -160,6 +196,7 @@ export function CustomerAccountClient() {
         setCurrentPassword("");
         setNewPassword("");
         if (customer) setCustomer({ ...customer, hasPassword: true });
+        await swalToast("Password updated");
       }
     } finally {
       setSavingPwd(false);
@@ -187,6 +224,8 @@ export function CustomerAccountClient() {
   }
 
   async function handleLogout() {
+    const confirmed = await swalConfirm("Sign out of your account?", undefined, "Sign Out");
+    if (!confirmed) return;
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
@@ -309,28 +348,28 @@ export function CustomerAccountClient() {
 
   return (
     <div className="bg-[#FAFAFA] min-h-[75vh] border-b border-[#E5E5E5]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10">
         {/* Mobile Dashboard Header Bar */}
         <div className="lg:hidden flex items-center justify-between bg-white border border-[#E5E5E5] rounded-xl px-4 py-3 mb-5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="p-1.5 rounded-lg border border-[#E5E5E5] text-[#111111]"
+              className="p-1.5 rounded-lg border border-[#E5E5E5] text-[#111111] shrink-0"
               aria-label="Open account menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="font-semibold text-sm text-[#111111] capitalize">
+            <span className="font-semibold text-sm text-[#111111] truncate">
               {navItems.find((n) => n.id === tab)?.label}
             </span>
           </div>
-          <span className="text-xs text-[#666666] truncate max-w-[160px]">
+          <span className="text-xs text-[#666666] truncate max-w-[150px]">
             {customer.email}
           </span>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0 bg-white rounded-2xl border border-[#E5E5E5] p-5 sticky top-24">
             {SidebarContent}
@@ -340,7 +379,7 @@ export function CustomerAccountClient() {
           {sidebarOpen && (
             <div className="fixed inset-0 z-50 flex lg:hidden">
               <div
-                className="fixed inset-0 bg-black/45"
+                className="fixed inset-0 bg-black/45 backdrop-blur-xs"
                 onClick={() => setSidebarOpen(false)}
               />
               <aside className="relative w-72 max-w-[85vw] bg-white h-full p-5 shadow-2xl overflow-y-auto">
@@ -348,6 +387,7 @@ export function CustomerAccountClient() {
                   <button
                     type="button"
                     onClick={() => setSidebarOpen(false)}
+                    aria-label="Close account menu"
                     className="p-1.5 rounded-lg hover:bg-[#F5F5F5]"
                   >
                     <X className="w-5 h-5" />
@@ -359,7 +399,7 @@ export function CustomerAccountClient() {
           )}
 
           {/* Main Dashboard Content */}
-          <div className="flex-1 min-w-0 w-full space-y-6">
+          <div ref={panelRef} className="flex-1 min-w-0 w-full space-y-6">
             {tab === "overview" && (
               <div className="space-y-6">
                 <div>
@@ -507,17 +547,17 @@ export function CustomerAccountClient() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
                   {["all", "placed", "processing", "shipped", "delivered", "cancelled"].map(
                     (st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setOrderFilter(st)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize border transition-colors ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize border shrink-0 transition-colors ${
                           orderFilter === st
                             ? "bg-[#111111] text-white border-[#111111]"
-                            : "bg-white text-[#111111] border-[#E5E5E5]"
+                            : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#111111]"
                         }`}
                       >
                         {st}
@@ -552,7 +592,7 @@ export function CustomerAccountClient() {
             )}
 
             {tab === "addresses" && (
-              <div className="space-y-5 max-w-2xl">
+              <div className="space-y-5">
                 <div>
                   <h1 className="font-serif-display text-3xl font-bold text-[#111111]">
                     Saved Delivery Address
@@ -564,22 +604,40 @@ export function CustomerAccountClient() {
 
                 <form
                   onSubmit={handleSaveProfile}
-                  className="bg-white rounded-xl border border-[#E5E5E5] p-6 space-y-4"
+                  className="bg-white rounded-2xl border border-[#E5E5E5] p-6 sm:p-8 space-y-5"
                 >
-                  <div>
-                    <label className="block text-xs font-semibold text-[#666666] mb-1">
-                      Phone Number
-                    </label>
-                    <input
-                      value={customer.phone || ""}
-                      onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
-                      placeholder="+91 98765 43210"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                        Phone Number
+                      </label>
+                      <input
+                        value={customer.phone || ""}
+                        onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+                        placeholder="+91 98765 43210"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                        PIN Code
+                      </label>
+                      <input
+                        placeholder="400001"
+                        value={customer.default_postal_code || ""}
+                        onChange={(e) =>
+                          setCustomer({
+                            ...customer,
+                            default_postal_code: e.target.value,
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#666666] mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
                       Street Address
                     </label>
                     <input
@@ -588,42 +646,41 @@ export function CustomerAccountClient() {
                         setCustomer({ ...customer, default_address: e.target.value })
                       }
                       placeholder="House / Flat, Building, Street"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input
-                      placeholder="City"
-                      value={customer.default_city || ""}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, default_city: e.target.value })
-                      }
-                      className="px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                    />
-                    <input
-                      placeholder="State"
-                      value={customer.default_state || ""}
-                      onChange={(e) =>
-                        setCustomer({ ...customer, default_state: e.target.value })
-                      }
-                      className="px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                    />
-                    <input
-                      placeholder="PIN Code"
-                      value={customer.default_postal_code || ""}
-                      onChange={(e) =>
-                        setCustomer({
-                          ...customer,
-                          default_postal_code: e.target.value,
-                        })
-                      }
-                      className="px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                        City
+                      </label>
+                      <input
+                        placeholder="City"
+                        value={customer.default_city || ""}
+                        onChange={(e) =>
+                          setCustomer({ ...customer, default_city: e.target.value })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                        State
+                      </label>
+                      <input
+                        placeholder="State"
+                        value={customer.default_state || ""}
+                        onChange={(e) =>
+                          setCustomer({ ...customer, default_state: e.target.value })
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
+                      />
+                    </div>
                   </div>
 
                   {savedMsg && (
-                    <p className="text-xs text-[#1A7F4B] flex items-center gap-1.5">
+                    <p className="text-xs text-[#1A7F4B] flex items-center gap-1.5 font-medium">
                       <CheckCircle2 className="w-4 h-4" />
                       {savedMsg}
                     </p>
@@ -632,7 +689,7 @@ export function CustomerAccountClient() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-6 py-2.5 rounded-lg bg-[#111111] hover:bg-black text-white text-sm font-semibold"
+                    className="px-6 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs sm:text-sm font-bold transition-colors"
                   >
                     {saving ? "Saving..." : "Save Address"}
                   </button>
@@ -641,104 +698,136 @@ export function CustomerAccountClient() {
             )}
 
             {tab === "security" && (
-              <div className="space-y-6 max-w-2xl">
+              <div className="space-y-6">
                 <h1 className="font-serif-display text-3xl font-bold text-[#111111]">
                   Profile &amp; Security
                 </h1>
 
-                <form
-                  onSubmit={handleSaveProfile}
-                  className="bg-white rounded-xl border border-[#E5E5E5] p-6 space-y-4"
-                >
-                  <h2 className="font-semibold text-base text-[#111111]">
-                    Personal Details
-                  </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#666666] mb-1">
-                        Full Name
-                      </label>
-                      <input
-                        value={customer.name || ""}
-                        onChange={(e) =>
-                          setCustomer({ ...customer, name: e.target.value })
-                        }
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#666666] mb-1">
-                        Email
-                      </label>
-                      <input
-                        value={customer.email}
-                        disabled
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#F7F7F7] text-sm text-[#666666]"
-                      />
-                    </div>
-                  </div>
-                  {savedMsg && (
-                    <p className="text-xs text-[#1A7F4B] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" />
-                      {savedMsg}
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-6 py-2.5 rounded-lg bg-[#111111] hover:bg-black text-white text-sm font-semibold"
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <form
+                    onSubmit={handleSaveProfile}
+                    className="bg-white rounded-2xl border border-[#E5E5E5] p-6 space-y-4"
                   >
-                    {saving ? "Saving..." : "Update Name"}
-                  </button>
-                </form>
-
-                <form
-                  onSubmit={handlePasswordSave}
-                  className="bg-white rounded-xl border border-[#E5E5E5] p-6 space-y-4"
-                >
-                  <h2 className="font-semibold text-base text-[#111111]">
-                    {customer.hasPassword ? "Change Password" : "Set Account Password"}
-                  </h2>
-                  {customer.hasPassword && (
-                    <input
-                      type="password"
-                      required
-                      placeholder="Current password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                    />
-                  )}
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    placeholder="New password (min 6 characters)"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D9D9D9] text-sm outline-none focus:border-[#111111]"
-                  />
-                  {pwdMsg && (
-                    <p
-                      className={`text-xs ${
-                        pwdMsg.ok ? "text-[#1A7F4B]" : "text-[#C65328]"
-                      }`}
+                    <h2 className="font-serif-display text-xl font-bold text-[#111111]">
+                      Personal Details
+                    </h2>
+                    <div className="space-y-3.5">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                          Full Name
+                        </label>
+                        <input
+                          value={customer.name || ""}
+                          onChange={(e) =>
+                            setCustomer({ ...customer, name: e.target.value })
+                          }
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-1.5">
+                          Email Address
+                        </label>
+                        <input
+                          value={customer.email}
+                          disabled
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] text-sm text-[#666666]"
+                        />
+                      </div>
+                    </div>
+                    {savedMsg && (
+                      <p className="text-xs text-[#1A7F4B] flex items-center gap-1.5 font-medium">
+                        <CheckCircle2 className="w-4 h-4" />
+                        {savedMsg}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="px-6 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs sm:text-sm font-bold"
                     >
-                      {pwdMsg.text}
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={savingPwd}
-                    className="px-6 py-2.5 rounded-lg border border-[#111111] text-[#111111] hover:bg-[#F7F7F7] text-sm font-semibold"
+                      {saving ? "Saving..." : "Update Name"}
+                    </button>
+                  </form>
+
+                  <form
+                    onSubmit={handlePasswordSave}
+                    className="bg-white rounded-2xl border border-[#E5E5E5] p-6 space-y-4"
                   >
-                    {savingPwd
-                      ? "Updating..."
-                      : customer.hasPassword
-                      ? "Update Password"
-                      : "Set Password"}
-                  </button>
-                </form>
+                    <h2 className="font-serif-display text-xl font-bold text-[#111111]">
+                      {customer.hasPassword ? "Change Password" : "Set Account Password"}
+                    </h2>
+                    <div className="space-y-3.5">
+                      {customer.hasPassword && (
+                        <div className="relative">
+                          <input
+                            type={showCurrentPwd ? "text" : "password"}
+                            required
+                            placeholder="Current password"
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowCurrentPwd((v) => !v)}
+                            aria-label="Toggle current password"
+                            className="absolute right-3 top-2.5 text-[#777777] hover:text-[#111111]"
+                          >
+                            {showCurrentPwd ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      )}
+                      <div className="relative">
+                        <input
+                          type={showNewPwd ? "text" : "password"}
+                          required
+                          minLength={6}
+                          placeholder="New password (min 6 characters)"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPwd((v) => !v)}
+                          aria-label="Toggle new password"
+                          className="absolute right-3 top-2.5 text-[#777777] hover:text-[#111111]"
+                        >
+                          {showNewPwd ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    {pwdMsg && (
+                      <p
+                        className={`text-xs font-medium ${
+                          pwdMsg.ok ? "text-[#1A7F4B]" : "text-[#C65328]"
+                        }`}
+                      >
+                        {pwdMsg.text}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={savingPwd}
+                      className="px-6 py-2.5 rounded-full border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      {savingPwd
+                        ? "Updating..."
+                        : customer.hasPassword
+                        ? "Update Password"
+                        : "Set Password"}
+                    </button>
+                  </form>
+                </div>
               </div>
             )}
 
@@ -769,11 +858,30 @@ export function CustomerAccountClient() {
                         key={inq.id}
                         className="bg-white rounded-xl border border-[#E5E5E5] p-5 space-y-2"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-sm text-[#111111]">
-                            {inq.subject}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#F7F7F7] border border-[#E5E5E5] text-[11px] font-semibold uppercase">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-semibold text-sm text-[#111111]">
+                              {inq.subject}
+                            </span>
+                            {inq.created_at && (
+                              <span className="ml-2 text-[11px] text-[#777777]">
+                                {new Date(inq.created_at).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase ${
+                              inq.status === "replied"
+                                ? "bg-[#E7F5EE] text-[#1A7F4B]"
+                                : inq.status === "read"
+                                ? "bg-[#FFF4E5] text-[#9A5B13]"
+                                : "bg-[#F5F5F5] text-[#111111]"
+                            }`}
+                          >
                             {inq.status}
                           </span>
                         </div>

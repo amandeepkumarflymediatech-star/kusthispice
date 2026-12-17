@@ -3,14 +3,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { isGoogleAuthConfigured } from "@/lib/customer-auth";
 import { getSiteUrl } from "@/lib/seo";
 
+function sanitizeRelativeRedirect(raw: string | null): string {
+  if (!raw) return "/account";
+  return /^\/(?![\/\\])[^\s\\]*$/.test(raw) ? raw : "/account";
+}
+
 export async function GET(req: NextRequest) {
   const siteUrl = getSiteUrl();
-  const redirectPath = req.nextUrl.searchParams.get("redirect") || "/account";
+  const redirectPath = sanitizeRelativeRedirect(req.nextUrl.searchParams.get("redirect"));
 
   if (!isGoogleAuthConfigured()) {
-    return NextResponse.redirect(
-      `${siteUrl}/login?error=google_not_configured`
-    );
+    return NextResponse.redirect(`${siteUrl}/login?error=google_not_configured`);
   }
 
   const state = crypto.randomBytes(24).toString("hex");
@@ -25,16 +28,19 @@ export async function GET(req: NextRequest) {
   googleUrl.searchParams.set("state", state);
   googleUrl.searchParams.set("prompt", "select_account");
 
+  const isProd = process.env.NODE_ENV === "production";
   const res = NextResponse.redirect(googleUrl.toString());
   res.cookies.set("kusthi_oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
+    secure: isProd,
     path: "/",
     maxAge: 600,
   });
-  res.cookies.set("kusthi_oauth_redirect", redirectPath.startsWith("/") ? redirectPath : "/account", {
+  res.cookies.set("kusthi_oauth_redirect", redirectPath, {
     httpOnly: true,
     sameSite: "lax",
+    secure: isProd,
     path: "/",
     maxAge: 600,
   });

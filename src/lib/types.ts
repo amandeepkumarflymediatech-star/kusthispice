@@ -14,6 +14,13 @@ export interface SiteSettingsMap {
   default_meta_description: string;
   default_meta_keywords: string;
   default_og_image: string;
+  global_head_scripts: string;
+  global_footer_scripts: string;
+  home_discover_cta_label: string;
+  home_promo_enabled: string;
+  home_promo_layout: string;
+  home_showcase_heading: string;
+  home_recipes_heading: string;
   [key: string]: string;
 }
 
@@ -95,6 +102,7 @@ export interface Banner {
   secondary_cta_label: string | null;
   secondary_cta_href: string | null;
   image_url: string;
+  placement?: "hero" | "promo";
   sort_order: number;
   is_active: number;
 }

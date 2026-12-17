@@ -75,16 +75,16 @@ export default async function ProductDetailPage({
         }}
       />
 
-      <div className="bg-[#FCFAF5] min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-          <nav className="text-xs text-[#766D5D] mb-6 sm:mb-8 flex flex-wrap items-center gap-2">
-            <Link href="/" className="hover:text-[#17382A] transition-colors">
+      <div className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <nav className="text-xs text-[#666666] mb-4 flex flex-wrap items-center gap-1.5">
+            <Link href="/" className="hover:text-[#111111] transition-colors">
               Home
             </Link>
             <span>/</span>
             <Link
               href="/collections/products"
-              className="hover:text-[#17382A] transition-colors"
+              className="hover:text-[#111111] transition-colors"
             >
               Collections
             </Link>
@@ -93,39 +93,39 @@ export default async function ProductDetailPage({
               <>
                 <Link
                   href={`/collections/${product.category_slug}`}
-                  className="hover:text-[#17382A] transition-colors"
+                  className="hover:text-[#111111] transition-colors"
                 >
                   {product.category_name}
                 </Link>
                 <span>/</span>
               </>
             )}
-            <span className="text-[#17382A] font-semibold">{product.name}</span>
+            <span className="text-[#111111] font-semibold">{product.name}</span>
           </nav>
 
           <ProductDetailClient product={product} initialReviews={reviews} />
 
           {relatedFiltered.length > 0 && (
-            <section className="mt-16 pt-12 border-t border-[#E8E1D4]">
-              <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+            <section className="mt-8 sm:mt-10 pt-7 border-t border-[#EEEEEE]">
+              <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8A7658]">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#777777]">
                     Curated Pairings
                   </div>
-                  <h2 className="font-serif-display text-3xl font-bold text-[#17382A] mt-1">
+                  <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#111111] mt-0.5">
                     Pair It With
                   </h2>
                 </div>
                 <Link
                   href="/collections/products"
-                  className="text-xs font-bold text-[#17382A] hover:text-[#8A5C2E] underline underline-offset-4"
+                  className="text-xs font-bold text-[#111111] hover:underline underline-offset-4"
                 >
                   View All Spices →
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 {relatedFiltered.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} variant="minimal" />
                 ))}
               </div>
             </section>

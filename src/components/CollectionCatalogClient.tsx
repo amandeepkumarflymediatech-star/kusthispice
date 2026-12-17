@@ -370,7 +370,7 @@ export function CollectionCatalogClient({
               </div>
             ) : (
               <div
-                className={`grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 ${
+                className={`grid grid-cols-2 sm:grid-cols-3 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12 ${
                   showFiltersDesktop ? "lg:grid-cols-3" : "lg:grid-cols-4"
                 }`}
               >

@@ -141,21 +141,32 @@ export async function sendOrderConfirmationEmail(
   order: OrderRecord,
   items: OrderItemRecord[]
 ): Promise<boolean> {
+  const safeOrderNumber = escapeHtml(String(order.order_number || ""));
+  const safeCustomerName = escapeHtml(String(order.customer_name || ""));
+  const safeCustomerEmail = escapeHtml(String(order.customer_email || ""));
+  const safeCustomerPhone = escapeHtml(String(order.customer_phone || ""));
+  const safeAddress = escapeHtml(String(order.shipping_address || ""));
+  const safeCity = escapeHtml(String(order.shipping_city || ""));
+  const safeState = escapeHtml(String(order.shipping_state || ""));
+  const safePostalCode = escapeHtml(String(order.shipping_postal_code || ""));
+  const safeCountry = escapeHtml(String(order.shipping_country || ""));
+  const safeCouponCode = escapeHtml(String(order.coupon_code || "Promo"));
+
   const rowsHtml = items
     .map(
       (item) => `
       <tr>
-        <td style="padding:10px 8px;border-bottom:1px solid #EEE6D8;">${item.product_name} <span style="color:#66706A;">(${item.variant_label})</span></td>
-        <td style="padding:10px 8px;border-bottom:1px solid #EEE6D8;text-align:center;">${item.quantity}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #EEE6D8;">${escapeHtml(String(item.product_name || ""))} <span style="color:#66706A;">(${escapeHtml(String(item.variant_label || ""))})</span></td>
+        <td style="padding:10px 8px;border-bottom:1px solid #EEE6D8;text-align:center;">${Number(item.quantity) || 0}</td>
         <td style="padding:10px 8px;border-bottom:1px solid #EEE6D8;text-align:right;">₹${Number(item.line_total_inr).toFixed(2)}</td>
       </tr>`
     )
     .join("");
 
   const html = wrapEmailLayout(
-    `Thank You for Your Order, ${order.customer_name}!`,
+    `Thank You for Your Order, ${safeCustomerName}!`,
     `
-      <p>Your Kusthi Spice harvest order <strong>#${order.order_number}</strong> is confirmed and being freshly packed.</p>
+      <p>Your Kusthi Spice harvest order <strong>#${safeOrderNumber}</strong> is confirmed and being freshly packed.</p>
       <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0;">
         <thead>
           <tr style="background:#FAF7F0;text-align:left;font-size:13px;color:#5A665E;">
@@ -169,15 +180,15 @@ export async function sendOrderConfirmationEmail(
       <p style="text-align:right;margin:4px 0;">Subtotal: ₹${Number(order.subtotal_inr).toFixed(2)}</p>
       ${
         Number(order.discount_inr) > 0
-          ? `<p style="text-align:right;margin:4px 0;color:#1A7F4B;">Discount (${order.coupon_code || "Promo"}): -₹${Number(order.discount_inr).toFixed(2)}</p>`
+          ? `<p style="text-align:right;margin:4px 0;color:#1A7F4B;">Discount (${safeCouponCode}): -₹${Number(order.discount_inr).toFixed(2)}</p>`
           : ""
       }
       <p style="text-align:right;margin:4px 0;">Shipping: ${Number(order.shipping_inr) === 0 ? "FREE" : `₹${Number(order.shipping_inr).toFixed(2)}`}</p>
       <p style="text-align:right;font-size:18px;font-weight:bold;color:#143322;margin-top:8px;">Grand Total: ₹${Number(order.total_inr).toFixed(2)}</p>
       <div style="background:#FAF7F0;padding:14px 16px;border-radius:8px;margin-top:20px;">
         <strong>Delivery Address:</strong><br/>
-        ${order.shipping_address}, ${order.shipping_city}, ${order.shipping_state} - ${order.shipping_postal_code}, ${order.shipping_country}<br/>
-        Phone: ${order.customer_phone}
+        ${safeAddress}, ${safeCity}, ${safeState} - ${safePostalCode}, ${safeCountry}<br/>
+        Phone: ${safeCustomerPhone}
       </div>
     `
   );
@@ -193,8 +204,8 @@ export async function sendOrderConfirmationEmail(
       to: process.env.ADMIN_NOTIFY_EMAIL,
       subject: `[New Paid Order] #${order.order_number} · ₹${Number(order.total_inr).toFixed(2)}`,
       html: wrapEmailLayout(
-        `New Order #${order.order_number}`,
-        `<p><strong>Customer:</strong> ${order.customer_name} (${order.customer_email}, ${order.customer_phone})</p>
+        `New Order #${safeOrderNumber}`,
+        `<p><strong>Customer:</strong> ${safeCustomerName} (${safeCustomerEmail}, ${safeCustomerPhone})</p>
          <p><strong>Total:</strong> ₹${Number(order.total_inr).toFixed(2)}</p>
          <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rowsHtml}</table>`
       ),
@@ -205,14 +216,21 @@ export async function sendOrderConfirmationEmail(
 }
 
 export async function sendOrderStatusUpdateEmail(order: OrderRecord): Promise<void> {
+  const safeOrderNumber = escapeHtml(String(order.order_number || ""));
+  const safeCustomerName = escapeHtml(String(order.customer_name || ""));
+  const safeStatus = escapeHtml(String(order.fulfillment_status || ""));
+  const safeTracking = order.tracking_number
+    ? escapeHtml(String(order.tracking_number))
+    : "";
+
   const html = wrapEmailLayout(
-    `Order #${order.order_number} Status Update`,
+    `Order #${safeOrderNumber} Status Update`,
     `
-      <p>Hi ${order.customer_name},</p>
-      <p>Your Kusthi Spice order <strong>#${order.order_number}</strong> is now <strong style="text-transform:uppercase;color:#143322;">${order.fulfillment_status}</strong>.</p>
+      <p>Hi ${safeCustomerName},</p>
+      <p>Your Kusthi Spice order <strong>#${safeOrderNumber}</strong> is now <strong style="text-transform:uppercase;color:#143322;">${safeStatus}</strong>.</p>
       ${
-        order.tracking_number
-          ? `<p><strong>Tracking Number:</strong> ${order.tracking_number}</p>`
+        safeTracking
+          ? `<p><strong>Tracking Number:</strong> ${safeTracking}</p>`
           : ""
       }
       <p>You can check your order anytime on our Track Order page using your order number and email.</p>
@@ -286,11 +304,12 @@ export async function sendNewsletterWelcomeEmail(
   email: string,
   name?: string | null
 ): Promise<void> {
+  const safeName = name ? escapeHtml(String(name)) : "";
   await sendMailSafe({
     to: email,
     subject: `Welcome to Kusthi Spice · Enjoy 10% Off with KUSTHI10`,
     html: wrapEmailLayout(
-      `Welcome to the Kusthi Spice Kitchen${name ? `, ${name}` : ""}!`,
+      `Welcome to the Kusthi Spice Kitchen${safeName ? `, ${safeName}` : ""}!`,
       `<p>Thank you for joining our inner circle of spice lovers, home chefs, and purity seekers.</p>
        <p>Use code <strong style="background:#143322;color:#D4A24C;padding:4px 10px;border-radius:6px;letter-spacing:1px;">KUSTHI10</strong> at checkout for <strong>10% off</strong> your first order above ₹299.</p>
        <p>Expect seasonal single-origin harvest alerts, traditional akhada wellness recipes, and chef tips—never spam.</p>`

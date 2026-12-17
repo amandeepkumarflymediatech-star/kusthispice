@@ -11,14 +11,20 @@ export interface AdminSessionPayload {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET ||
-    "kusthi-spice-fallback-dev-secret-change-in-production-2026";
+  const secret = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET;
+  if (!secret || secret.length < 16) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET must be set (min 16 chars) in production.");
+    }
+    return new TextEncoder().encode(
+      "kusthi-spice-local-dev-only-admin-secret-do-not-use-in-prod"
+    );
+  }
   return new TextEncoder().encode(secret);
 }
 
 export async function signAdminToken(payload: AdminSessionPayload): Promise<string> {
-  return new SignJWT({ ...payload })
+  return new SignJWT({ ...payload, kind: "admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
@@ -30,12 +36,19 @@ export async function verifyAdminToken(
 ): Promise<AdminSessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
-    if (!payload.sub || !payload.email) return null;
+    if (
+      payload.kind !== "admin" ||
+      !payload.sub ||
+      !payload.email ||
+      (payload.role !== "superadmin" && payload.role !== "editor")
+    ) {
+      return null;
+    }
     return {
       sub: String(payload.sub),
       email: String(payload.email),
       name: String(payload.name || "Admin"),
-      role: (payload.role as "superadmin" | "editor") || "superadmin",
+      role: payload.role,
     };
   } catch {
     return null;

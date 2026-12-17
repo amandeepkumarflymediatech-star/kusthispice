@@ -4,6 +4,7 @@ import { Award, Flame, Leaf, ShieldCheck, Star } from "lucide-react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { HomeCatalogTabs } from "@/components/HomeCatalogTabs";
 import { JsonLd } from "@/components/JsonLd";
+import { MidPromoBanner } from "@/components/MidPromoBanner";
 import { ProductCard } from "@/components/ProductCard";
 import { StoreShell } from "@/components/StoreShell";
 import {
@@ -33,18 +34,19 @@ const TRUST_BADGES = [
 ];
 
 export default async function HomePage() {
-  const [settings, banners, categories, allProducts, blogs, testimonials] =
+  const [settings, heroBanners, promoBanners, categories, allProducts, blogs, testimonials] =
     await Promise.all([
       getSiteSettings(),
-      getActiveBanners(),
+      getActiveBanners("hero"),
+      getActiveBanners("promo"),
       getActiveCategories(),
       getProducts({ limit: 50 }),
       getPublishedBlogs({ limit: 3 }),
       getActiveTestimonials(),
     ]);
 
-  const fallbackBanners = banners.length
-    ? banners
+  const fallbackBanners = heroBanners.length
+    ? heroBanners
     : [
         {
           id: 1,
@@ -190,54 +192,14 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Section 4: 3-Panel Editorial Showcase Banner */}
-        <section className="py-8 sm:py-12">
-          <div className="relative mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
-            <div className="relative rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-3 min-h-[280px] sm:min-h-[340px]">
-              {[
-                {
-                  img: "/images/products/turmeric-powder.jpg",
-                  bg: "bg-[#2C2112]",
-                  label: "Sun-Dried Turmeric",
-                  href: "/products/turmeric-powder",
-                },
-                {
-                  img: "/images/products/garam-masala.jpg",
-                  bg: "bg-[#142B1E]",
-                  label: "Roasted Garam Masala",
-                  href: "/products/garam-masala",
-                },
-                {
-                  img: "/images/products/chilli-powder-ultra-hot.jpg",
-                  bg: "bg-[#3D1410]",
-                  label: "Guntur Chilli Heat",
-                  href: "/products/chilli-powder-ultra-hot",
-                },
-              ].map((panel) => (
-                <Link
-                  key={panel.label}
-                  href={panel.href}
-                  className={`group relative flex items-center justify-center p-8 ${panel.bg}`}
-                >
-                  <img
-                    src={panel.img}
-                    alt={panel.label}
-                    className="h-48 sm:h-56 w-auto object-contain transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 backdrop-blur-xs px-3.5 py-1 text-[11px] font-semibold text-white">
-                    {panel.label}
-                  </span>
-                </Link>
-              ))}
-
-              <div className="pointer-events-none hidden md:flex items-center justify-center absolute inset-x-0 top-6">
-                <span className="rounded-full bg-black/55 backdrop-blur-xs px-6 py-2 font-serif-display text-2xl font-bold tracking-wide text-white shadow">
-                  {settings.home_showcase_heading || "Grind, Roast, Savour"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Section 4: Dynamic Mid-Page Discount & Promo Banner Showcase */}
+        {settings.home_promo_enabled !== "false" && (
+          <MidPromoBanner
+            banners={promoBanners}
+            layout={settings.home_promo_layout || "slider"}
+            showcaseHeading={settings.home_showcase_heading || "Grind, Roast, Savour"}
+          />
+        )}
 
         {/* Section 5: Crushed & Coarse Ground Spices */}
         {crushedProducts.length > 0 && (
@@ -370,7 +332,7 @@ export default async function HomePage() {
                   key={b.title}
                   className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-dashed border-[#D8D8D8] bg-[#FCFCFC] flex flex-col items-center justify-center text-center p-2"
                 >
-                  <b.icon className="w-5 h-5 text-[#17382A] mb-1" />
+                  <b.icon className="w-5 h-5 text-[#111111] mb-1" />
                   <div className="text-xs font-bold text-[#111111] leading-tight">
                     {b.title}
                   </div>

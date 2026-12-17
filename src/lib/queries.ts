@@ -1,4 +1,4 @@
-import { query, queryOne } from "./db";
+import { execute, query, queryOne } from "./db";
 import type {
   Banner,
   BlogPost,
@@ -33,12 +33,16 @@ const DEFAULT_SETTINGS: SiteSettingsMap = {
   default_meta_keywords:
     "indian spices, artisanal masala, whole spices, garam masala, gourmet seasonings, kusthi spice",
   default_og_image: "/images/hero-spices.svg",
+  global_head_scripts: "",
+  global_footer_scripts: "",
   home_discover_enabled: "true",
   home_discover_title: "Discover Your Next Favourite",
   home_discover_default_tab_label: "Bestsellers",
   home_discover_default_filter: "bestseller",
   home_discover_limit: "8",
   home_discover_cta_label: "View All",
+  home_promo_enabled: "true",
+  home_promo_layout: "slider",
   home_showcase_heading: "Grind, Roast, Savour",
   home_recipes_heading: "Cook with Kusthi",
 };
@@ -209,8 +213,37 @@ export async function getProductReviews(productId: number): Promise<ProductRevie
   }
 }
 
-export async function getActiveBanners(): Promise<Banner[]> {
+let bannerSchemaChecked = false;
+
+export async function ensureBannerPlacementColumn(): Promise<void> {
+  if (bannerSchemaChecked) return;
   try {
+    const cols = await query<{ Field: string }>("SHOW COLUMNS FROM banners");
+    const colNames = new Set(cols.map((c) => c.Field));
+    if (!colNames.has("placement")) {
+      await execute(
+        "ALTER TABLE banners ADD COLUMN placement VARCHAR(32) NOT NULL DEFAULT 'hero' AFTER image_url"
+      );
+    }
+    bannerSchemaChecked = true;
+  } catch {
+    // ignore if table not ready yet
+  }
+}
+
+export async function getActiveBanners(placement?: "hero" | "promo"): Promise<Banner[]> {
+  try {
+    await ensureBannerPlacementColumn();
+    if (placement === "promo") {
+      return await query<Banner>(
+        "SELECT * FROM banners WHERE is_active = 1 AND placement = 'promo' ORDER BY sort_order ASC, id ASC"
+      );
+    }
+    if (placement === "hero") {
+      return await query<Banner>(
+        "SELECT * FROM banners WHERE is_active = 1 AND (placement IS NULL OR placement = '' OR placement = 'hero') ORDER BY sort_order ASC, id ASC"
+      );
+    }
     return await query<Banner>(
       "SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
     );
@@ -284,15 +317,52 @@ export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
   }
 }
 
+export function normalizeSeoRoutePath(rawPath: string): string {
+  const trimmed = String(rawPath || "").trim();
+  if (!trimmed || trimmed === "/") return "/";
+  const withLeading = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return withLeading.length > 1 ? withLeading.replace(/\/+$/, "") : "/";
+}
+
+let seoSchemaChecked = false;
+
+export async function ensureSeoPagesColumns(): Promise<void> {
+  if (seoSchemaChecked) return;
+  try {
+    const cols = await query<{ Field: string }>("SHOW COLUMNS FROM seo_pages");
+    const colNames = new Set(cols.map((c) => c.Field));
+    if (!colNames.has("og_title")) {
+      await execute(
+        "ALTER TABLE seo_pages ADD COLUMN og_title VARCHAR(180) NULL AFTER meta_keywords"
+      );
+    }
+    if (!colNames.has("og_description")) {
+      await execute(
+        "ALTER TABLE seo_pages ADD COLUMN og_description VARCHAR(320) NULL AFTER og_title"
+      );
+    }
+    seoSchemaChecked = true;
+  } catch {
+    // ignore if table not ready yet
+  }
+}
+
 export async function getSeoPageOverride(routePath: string) {
   try {
+    await ensureSeoPagesColumns();
+    const normalized = normalizeSeoRoutePath(routePath);
     return await queryOne<{
       route_path: string;
       page_title: string;
       meta_description: string | null;
       meta_keywords: string | null;
+      og_title: string | null;
+      og_description: string | null;
       og_image: string | null;
-    }>("SELECT * FROM seo_pages WHERE route_path = ? LIMIT 1", [routePath]);
+    }>(
+      "SELECT * FROM seo_pages WHERE route_path = ? OR route_path = ? LIMIT 1",
+      [normalized, routePath]
+    );
   } catch {
     return null;
   }

@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
       picture?: string;
     };
 
-    if (!profile.email || !profile.sub) {
+    if (!profile.email || !profile.sub || profile.email_verified === false) {
       return NextResponse.redirect(`${siteUrl}/login?error=google_profile_failed`);
     }
 
@@ -100,7 +100,8 @@ export async function GET(req: NextRequest) {
       avatarUrl,
     });
 
-    const destination = redirectPath.startsWith("/") ? `${siteUrl}${redirectPath}` : `${siteUrl}/account`;
+    const safePath = /^\/(?![\/\\])[^\s\\]*$/.test(redirectPath) ? redirectPath : "/account";
+    const destination = `${siteUrl}${safePath}`;
     const res = NextResponse.redirect(destination);
 
     res.cookies.set(CUSTOMER_COOKIE_NAME, jwt, {

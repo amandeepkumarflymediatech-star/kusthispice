@@ -67,19 +67,19 @@ export function AdminPagination({
   for (let p = startP; p <= endP; p++) pageNumbers.push(p);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#FAF7F0] border-t border-[#E4DCCB] text-xs text-[#5A665E] rounded-b-2xl">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-[#FAFAFA] border-t border-[#E5E5E5] text-xs text-[#666666] rounded-b-2xl">
+      <div className="flex items-center justify-between sm:justify-start gap-3">
         <span>
-          Showing <strong className="text-[#143322]">{startItem}</strong>–
-          <strong className="text-[#143322]">{endItem}</strong> of{" "}
-          <strong className="text-[#143322]">{totalItems}</strong>
+          Showing <strong className="text-[#111111]">{startItem}</strong>–
+          <strong className="text-[#111111]">{endItem}</strong> of{" "}
+          <strong className="text-[#111111]">{totalItems}</strong>
         </span>
         {onPageSizeChange && (
           <select
             aria-label="Rows per page"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2 py-1 rounded-lg border border-[#E4DCCB] bg-white text-xs font-semibold text-[#143322] outline-none"
+            className="px-2 py-1 rounded-lg border border-[#E5E5E5] bg-white text-xs font-semibold text-[#111111] outline-none"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -90,12 +90,12 @@ export function AdminPagination({
         )}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center justify-center sm:justify-end gap-1 flex-wrap">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4DCCB] bg-white text-[#143322] font-semibold hover:border-[#143322] disabled:opacity-40"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#111111] font-semibold hover:border-[#111111] disabled:opacity-40"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           Prev
@@ -108,8 +108,8 @@ export function AdminPagination({
             onClick={() => onPageChange(p)}
             className={`min-w-[30px] px-2 py-1.5 rounded-lg border font-bold transition-colors ${
               p === page
-                ? "bg-[#143322] text-[#D4A24C] border-[#143322]"
-                : "bg-white text-[#143322] border-[#E4DCCB] hover:border-[#143322]"
+                ? "bg-[#111111] text-white border-[#111111]"
+                : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#111111]"
             }`}
           >
             {p}
@@ -120,7 +120,7 @@ export function AdminPagination({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4DCCB] bg-white text-[#143322] font-semibold hover:border-[#143322] disabled:opacity-40"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#111111] font-semibold hover:border-[#111111] disabled:opacity-40"
         >
           Next
           <ChevronRight className="w-3.5 h-3.5" />

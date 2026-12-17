@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   CheckCircle2,
   Clock,
   Globe2,
@@ -62,104 +63,104 @@ export function ContactFormClient({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left: Detailed Contact Directory */}
-      <div className="lg:col-span-5 space-y-4">
-        <div className="bg-[#FAFAFA] border border-[#E5E5E5] text-[#111111] rounded-2xl p-6 space-y-5">
+    <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#E5E5E5] rounded-2xl bg-white overflow-hidden">
+      {/* Left Ruled Directory */}
+      <div className="lg:col-span-5 bg-[#FAFAFA] border-b lg:border-b-0 lg:border-r border-[#E5E5E5] p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="space-y-6">
           <div>
-            <h2 className="font-serif-display text-2xl font-bold text-[#17382A]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A5C2E]">
+              Direct Channels
+            </div>
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
               Spice Care &amp; Export Desk
             </h2>
-            <p className="text-xs sm:text-sm text-[#555555] mt-1 leading-relaxed">
-              Every inquiry logs directly in our care portal and triggers an instant email confirmation.
+            <p className="text-xs sm:text-sm text-[#555555] mt-1.5 leading-relaxed">
+              Every inquiry creates a tracked ticket in our care desk and sends an automatic email confirmation.
             </p>
           </div>
 
-          <div className="space-y-4 text-xs sm:text-sm">
-            <div className="flex items-start gap-3">
-              <Mail className="w-4 h-4 text-[#17382A] shrink-0 mt-0.5" />
+          <div className="divide-y divide-[#E5E5E5] border-y border-[#E5E5E5] text-xs sm:text-sm">
+            <div className="py-3.5 flex items-start gap-3">
+              <Mail className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
-                <div className="font-bold text-[#111111]">Customer Care Email</div>
+                <div className="font-bold text-[#111111]">Email Support</div>
                 <div className="text-[#555555]">{settings.contact_email}</div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Phone className="w-4 h-4 text-[#17382A] shrink-0 mt-0.5" />
+            <div className="py-3.5 flex items-start gap-3">
+              <Phone className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
-                <div className="font-bold text-[#111111]">Phone / Quality Helpline</div>
+                <div className="font-bold text-[#111111]">Phone &amp; Quality Helpline</div>
                 <div className="text-[#555555]">{settings.contact_phone}</div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Clock className="w-4 h-4 text-[#17382A] shrink-0 mt-0.5" />
+            <div className="py-3.5 flex items-start gap-3">
+              <Clock className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
-                <div className="font-bold text-[#111111]">Desk Hours</div>
+                <div className="font-bold text-[#111111]">Operating Hours</div>
                 <div className="text-[#555555]">Monday – Saturday · 9:30 AM – 6:30 PM IST</div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 pt-2 border-t border-[#E5E5E5]">
-              <MapPin className="w-4 h-4 text-[#17382A] shrink-0 mt-0.5" />
+            <div className="py-3.5 flex items-start gap-3">
+              <MapPin className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
                 <div className="font-bold text-[#111111]">Packed &amp; Exported By (India)</div>
                 <div className="text-[#555555] leading-relaxed">
-                  Venkat Trading Company — Plot A 29 Phase - I MEPZ - SEZ, Tambaram, Chennai - 600 045
+                  Venkat Trading Company, Plot A 29 Phase - I MEPZ - SEZ, Tambaram, Chennai - 600 045
                 </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Globe2 className="w-4 h-4 text-[#17382A] shrink-0 mt-0.5" />
+            <div className="py-3.5 flex items-start gap-3">
+              <Globe2 className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
-                <div className="font-bold text-[#111111]">
-                  Imported &amp; Distributed in Australia
-                </div>
+                <div className="font-bold text-[#111111]">Australia Distribution Hub</div>
                 <div className="text-[#555555] leading-relaxed">
-                  Shan And Venus Industries — 6/367-399 Princess Hwy, Noble Park, 3174 Melbourne, Australia
+                  Shan And Venus Industries, 6/367-399 Princess Hwy, Noble Park, 3174 Melbourne
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="pt-3 border-t border-[#E5E5E5] flex items-center justify-between text-xs">
-            <span className="text-[#666666]">Already placed an order?</span>
-            <Link
-              href="/track-order"
-              className="font-bold text-[#17382A] hover:underline"
-            >
-              Track Your Order →
-            </Link>
-          </div>
+        <div className="flex items-center justify-between text-xs pt-1">
+          <span className="text-[#666666]">Looking for an existing order?</span>
+          <Link
+            href="/track-order"
+            className="inline-flex items-center gap-1 font-bold text-[#111111] hover:text-[#8A5C2E]"
+          >
+            Track Order <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
 
-      {/* Right: Structured Contact Form */}
+      {/* Right Inquiry Form */}
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E5E5] p-6 sm:p-7 space-y-4"
+        className="lg:col-span-7 p-6 sm:p-8 space-y-5"
       >
         <div>
-          <h2 className="font-serif-display text-2xl font-bold text-[#17382A]">
+          <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#111111]">
             {heading}
           </h2>
-          <p className="text-xs text-[#666666] mt-0.5">
-            Select a topic below or write your custom inquiry directly.
+          <p className="text-xs sm:text-sm text-[#666666] mt-1">
+            Pick a department topic or enter your custom subject below.
           </p>
         </div>
 
-        {/* Topic Quick Pills */}
         <div className="flex flex-wrap gap-2">
           {QUICK_TOPICS.map((topic) => (
             <button
               key={topic}
               type="button"
               onClick={() => setForm((f) => ({ ...f, subject: topic }))}
-              className={`px-3 py-1 rounded-full border text-[11px] font-semibold transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors ${
                 form.subject === topic
-                  ? "bg-[#17382A] text-white border-[#17382A]"
-                  : "bg-[#FAFAFA] text-[#444444] border-[#E5E5E5] hover:border-[#17382A]"
+                  ? "bg-[#111111] text-white border-[#111111]"
+                  : "bg-[#FAFAFA] text-[#444444] border-[#E5E5E5] hover:border-[#111111]"
               }`}
             >
               {topic}
@@ -167,9 +168,9 @@ export function ContactFormClient({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold text-[#555555] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5">
               Full Name *
             </label>
             <input
@@ -178,11 +179,11 @@ export function ContactFormClient({
               placeholder="Your full name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#17382A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#555555] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5">
               Email Address *
             </label>
             <input
@@ -191,57 +192,57 @@ export function ContactFormClient({
               placeholder="you@example.com"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#17382A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold text-[#555555] mb-1">
-              Phone Number (Optional)
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5">
+              Phone (Optional)
             </label>
             <input
               type="text"
               placeholder="+91 98765 43210"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#17382A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#555555] mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5">
               Subject *
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Bulk Spice Supply Inquiry"
+              placeholder="e.g. Bulk Spice Supply"
               value={form.subject}
               onChange={(e) => setForm({ ...form, subject: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#17382A]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold text-[#555555] mb-1">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5">
             Message *
           </label>
           <textarea
             required
-            rows={4}
-            placeholder="Share your order number, spice quantities, or question..."
+            rows={5}
+            placeholder="Share your order number, required spice quantities, or questions..."
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#17382A]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-sm outline-none focus:border-[#111111] focus:bg-white transition-colors"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#17382A] hover:bg-[#28543E] text-white font-semibold text-sm disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#111111] hover:bg-[#000000] text-white font-bold text-sm disabled:opacity-60 transition-colors"
         >
           <Send className="w-4 h-4 text-[#E3B967]" />
           {loading ? "Sending..." : "Send Inquiry"}

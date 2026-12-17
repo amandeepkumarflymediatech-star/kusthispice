@@ -111,17 +111,17 @@ export default async function BlogDetailPage({
         </div>
 
         <div
-          className="bg-white rounded-2xl border border-[#E5E5E5] p-6 sm:p-10 text-base"
+          className="blog-prose bg-white rounded-2xl border border-[#E5E5E5] p-6 sm:p-10 text-base"
           dangerouslySetInnerHTML={{ __html: renderSimpleMarkdown(post.content) }}
         />
 
-        <section className="mt-14 border-t border-[#E5DCC9] pt-10" aria-labelledby="article-contact-heading">
+        <section className="mt-14 border-t border-[#E5E5E5] pt-10" aria-labelledby="article-contact-heading">
           <div className="mb-7 max-w-2xl">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[.22em] text-[#8A5C2E]">We’re here to help</p>
-            <h2 id="article-contact-heading" className="font-serif-display text-3xl font-semibold text-[#17382A] sm:text-4xl">
+            <h2 id="article-contact-heading" className="font-serif-display text-3xl font-semibold text-[#111111] sm:text-4xl">
               Have a question about this recipe?
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#766D5D]">
+            <p className="mt-2 text-sm leading-6 text-[#666666]">
               Ask our spice care team about ingredients, substitutions, or cooking tips. We’ll get back to you by email.
             </p>
           </div>

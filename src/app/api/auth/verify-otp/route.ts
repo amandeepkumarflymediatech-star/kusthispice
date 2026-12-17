@@ -6,6 +6,7 @@ import {
   signCustomerToken,
 } from "@/lib/customer-auth";
 import { execute, queryOne } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const schema = z.object({
   email: z.string().email(),
@@ -13,11 +14,23 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const ipLimit = checkRateLimit(`otp-verify:${ip}`, 15, 10 * 60 * 1000);
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many verification attempts. Please request a new code later." },
+      { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Enter your email and 6-digit code." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Enter your email and 6-digit code." },
+        { status: 400 }
+      );
     }
 
     await ensureCustomerTables();
@@ -25,21 +38,36 @@ export async function POST(req: NextRequest) {
     const email = parsed.data.email.trim().toLowerCase();
     const code = parsed.data.code.trim();
 
-    const otpRow = await queryOne<{ id: number }>(
-      `SELECT id FROM customer_otps
-       WHERE email = ? AND code = ? AND used = 0 AND expires_at > NOW()
+    const activeOtp = await queryOne<{ id: number; code: string; attempts: number }>(
+      `SELECT id, code, attempts FROM customer_otps
+       WHERE email = ? AND used = 0 AND expires_at > NOW()
        ORDER BY id DESC LIMIT 1`,
-      [email, code]
+      [email]
     );
 
-    if (!otpRow) {
+    if (!activeOtp || activeOtp.attempts >= 5) {
+      if (activeOtp && activeOtp.attempts >= 5) {
+        await execute("UPDATE customer_otps SET used = 1 WHERE id = ?", [activeOtp.id]);
+      }
       return NextResponse.json(
         { error: "Invalid or expired verification code." },
         { status: 401 }
       );
     }
 
-    await execute("UPDATE customer_otps SET used = 1 WHERE id = ?", [otpRow.id]);
+    if (activeOtp.code !== code) {
+      const nextAttempts = activeOtp.attempts + 1;
+      await execute(
+        "UPDATE customer_otps SET attempts = ?, used = IF(? >= 5, 1, 0) WHERE id = ?",
+        [nextAttempts, nextAttempts, activeOtp.id]
+      );
+      return NextResponse.json(
+        { error: "Invalid or expired verification code." },
+        { status: 401 }
+      );
+    }
+
+    await execute("UPDATE customer_otps SET used = 1 WHERE id = ?", [activeOtp.id]);
 
     let customer = await queryOne<{ id: number; name: string | null; email: string }>(
       "SELECT id, name, email FROM customers WHERE email = ? LIMIT 1",

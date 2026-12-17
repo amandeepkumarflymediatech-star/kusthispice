@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS `banners` (
   `secondary_cta_label` VARCHAR(80) NULL,
   `secondary_cta_href` VARCHAR(255) NULL,
   `image_url` VARCHAR(500) NOT NULL,
+  `placement` VARCHAR(32) NOT NULL DEFAULT 'hero',
   `sort_order` INT NOT NULL DEFAULT 0,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -267,6 +268,8 @@ CREATE TABLE IF NOT EXISTS `seo_pages` (
   `page_title` VARCHAR(180) NOT NULL,
   `meta_description` VARCHAR(320) NULL,
   `meta_keywords` VARCHAR(300) NULL,
+  `og_title` VARCHAR(180) NULL,
+  `og_description` VARCHAR(320) NULL,
   `og_image` VARCHAR(500) NULL,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)

@@ -7,6 +7,7 @@ import {
   signCustomerToken,
 } from "@/lib/customer-auth";
 import { execute, queryOne } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const schema = z.object({
   mode: z.enum(["login", "register"]),
@@ -16,6 +17,15 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const ipLimit = checkRateLimit(`pwd:${ip}`, 15, 15 * 60 * 1000);
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = schema.safeParse(body);
@@ -31,35 +41,27 @@ export async function POST(req: NextRequest) {
     const password = parsed.data.password;
 
     if (parsed.data.mode === "register") {
-      const existing = await queryOne<{ id: number; password_hash: string | null }>(
-        "SELECT id, password_hash FROM customers WHERE email = ? LIMIT 1",
+      const existing = await queryOne<{ id: number }>(
+        "SELECT id FROM customers WHERE email = ? LIMIT 1",
         [email]
       );
-      if (existing?.password_hash) {
+      if (existing) {
         return NextResponse.json(
-          { error: "An account with this email already exists. Please sign in." },
+          {
+            error:
+              "An account with this email already exists. Please sign in with Email Code or Google, then set a password in Account Security.",
+          },
           { status: 409 }
         );
       }
 
       const hash = await bcrypt.hash(password, 10);
       const displayName = parsed.data.name?.trim() || email.split("@")[0];
-      let customerId: number;
-
-      if (existing) {
-        await execute("UPDATE customers SET name = ?, password_hash = ? WHERE id = ?", [
-          displayName,
-          hash,
-          existing.id,
-        ]);
-        customerId = existing.id;
-      } else {
-        const res = await execute(
-          "INSERT INTO customers (name, email, password_hash) VALUES (?, ?, ?)",
-          [displayName, email, hash]
-        );
-        customerId = res.insertId;
-      }
+      const insertRes = await execute(
+        "INSERT INTO customers (name, email, password_hash) VALUES (?, ?, ?)",
+        [displayName, email, hash]
+      );
+      const customerId = insertRes.insertId;
 
       const token = await signCustomerToken({
         sub: String(customerId),

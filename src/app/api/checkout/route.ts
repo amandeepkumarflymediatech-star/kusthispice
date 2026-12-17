@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { execute, query, queryOne, withTransaction } from "@/lib/db";
@@ -144,9 +145,10 @@ export async function POST(req: NextRequest) {
     const shipping = discountedSubtotal >= freeThreshold ? 0 : flatShipping;
     const grandTotal = Number((discountedSubtotal + shipping).toFixed(2));
 
-    const orderNumber = `KS-${Date.now().toString().slice(-6)}-${Math.floor(
-      100 + Math.random() * 900
-    )}`;
+    const orderNumber = `KS-${Date.now().toString().slice(-6)}-${crypto
+      .randomBytes(3)
+      .toString("hex")
+      .toUpperCase()}`;
 
     const noteCombined =
       data.paymentMethod === "cod"

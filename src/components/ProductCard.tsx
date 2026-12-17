@@ -111,7 +111,7 @@ export function ProductCard({
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E8E1D4] bg-[#FFFEFA] transition duration-300 hover:-translate-y-1 hover:border-[#C9B37D] hover:shadow-[0_16px_36px_rgba(36,49,34,.12)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E5E5E5] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#111111] hover:shadow-[0_16px_36px_rgba(0,0,0,.08)]">
       <Link
         href={`/products/${product.slug}`}
         className="relative block aspect-[4/4.6] overflow-hidden bg-white p-3 sm:p-4"
@@ -122,37 +122,37 @@ export function ProductCard({
           className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
         />
         {product.badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#17382A] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.14em] text-[#F4D99B]">
+          <span className="absolute left-3 top-3 rounded-full bg-[#111111] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.14em] text-white">
             {product.badge}
           </span>
         )}
         {discountPct > 0 && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#F6E8C8] px-2.5 py-1.5 text-[9px] font-bold text-[#694822]">
+          <span className="absolute right-3 top-3 rounded-full bg-[#FDF0E6] px-2.5 py-1.5 text-[9px] font-bold text-[#D97706]">
             {discountPct}% off
           </span>
         )}
-        <span className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-[#FFFEFA] text-[#17382A] opacity-0 shadow transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <span className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-white text-[#111111] opacity-0 shadow transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
           <ShoppingBag className="h-4 w-4" />
         </span>
       </Link>
       <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
         <div>
-          <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#8A7658]">
+          <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[.15em] text-[#777777]">
             <span className="truncate">
               {product.origin || product.category_name || "Single origin"}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-[#765B2D]">
-              <Star className="h-3 w-3 fill-[#C99B49] text-[#C99B49]" />
+            <span className="inline-flex shrink-0 items-center gap-1 text-[#555555]">
+              <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
               {Number(product.rating_avg).toFixed(1)}
             </span>
           </div>
           <Link href={`/products/${product.slug}`} className="mt-2 block">
-            <h3 className="font-serif-display text-xl font-semibold leading-tight text-[#17382A] transition-colors group-hover:text-[#8A5C2E]">
+            <h3 className="font-serif-display text-xl font-semibold leading-tight text-[#111111] transition-colors group-hover:text-[#555555]">
               {product.name}
             </h3>
           </Link>
           {product.subtitle && (
-            <p className="mt-1 text-xs text-[#817765] line-clamp-1">{product.subtitle}</p>
+            <p className="mt-1 text-xs text-[#666666] line-clamp-1">{product.subtitle}</p>
           )}
         </div>
         <div className="space-y-3">
@@ -165,8 +165,8 @@ export function ProductCard({
                   onClick={() => setSelectedIdx(idx)}
                   className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors ${
                     idx === selectedIdx
-                      ? "border-[#17382A] bg-[#17382A] text-white"
-                      : "border-[#E4DCCB] text-[#655D4E] hover:border-[#A77A3F]"
+                      ? "border-[#111111] bg-[#111111] text-white"
+                      : "border-[#E5E5E5] text-[#555555] hover:border-[#111111]"
                   }`}
                 >
                   {v.label}
@@ -174,17 +174,17 @@ export function ProductCard({
               ))}
             </div>
           )}
-          <div className="flex items-end justify-between border-t border-[#EEE7DA] pt-3">
+          <div className="flex items-end justify-between border-t border-[#EEEEEE] pt-3">
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-[#17382A]">₹{price.toFixed(0)}</span>
+                <span className="font-semibold text-[#111111]">₹{price.toFixed(0)}</span>
                 {mrp > price && (
-                  <span className="text-xs text-[#938B7B] line-through">
+                  <span className="text-xs text-[#999999] line-through">
                     ₹{mrp.toFixed(0)}
                   </span>
                 )}
               </div>
-              <div className="mt-0.5 text-[10px] text-[#817765]">
+              <div className="mt-0.5 text-[10px] text-[#777777]">
                 {variant.stock > 0 ? "Ready to ship" : "Currently unavailable"}
               </div>
             </div>
@@ -204,7 +204,7 @@ export function ProductCard({
                   imageUrl: product.image_url,
                 })
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#17382A] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#28543E] disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#111111] px-3.5 text-[11px] font-bold text-white transition hover:bg-black disabled:opacity-50"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               Add

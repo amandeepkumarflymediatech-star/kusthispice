@@ -1,5 +1,34 @@
-export function renderSimpleMarkdown(md: string): string {
-  const escaped = md
+export function isHtmlContent(input: string): boolean {
+  return /<\/?(p|h[1-6]|ul|ol|li|blockquote|figure|figcaption|table|thead|tbody|tr|th|td|strong|em|u|s|a|img|hr|div|br)\b/i.test(
+    input
+  );
+}
+
+function sanitizeRichHtml(html: string): string {
+  return (
+    html
+      // Remove dangerous tags and their contents
+      .replace(/<\s*(script|style|iframe|object|embed|svg|form|meta|link|base)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "")
+      .replace(/<\s*(script|style|iframe|object|embed|svg|form|meta|link|base|input)\b[^>]*\/?>/gi, "")
+      // Strip inline JS event handlers (onclick=, onerror=, onload=, ...)
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      // Block javascript:, vbscript:, data:text/html URLs in href/src
+      .replace(
+        /\s(href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^"]*"|'\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^']*')/gi,
+        ' $1="#"'
+      )
+  );
+}
+
+export function renderSimpleMarkdown(input: string): string {
+  if (!input) return "";
+
+  // Preserve & sanitize CKEditor rich HTML output directly
+  if (isHtmlContent(input)) {
+    return sanitizeRichHtml(input);
+  }
+
+  const escaped = input
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");

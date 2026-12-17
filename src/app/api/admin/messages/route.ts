@@ -72,11 +72,20 @@ export async function PATCH(req: NextRequest) {
 
     await execute(
       `UPDATE contact_messages SET
+        name = COALESCE(?, name),
+        email = COALESCE(?, email),
         status = COALESCE(?, status),
         subject = COALESCE(?, subject),
         message = COALESCE(?, message)
        WHERE id = ?`,
-      [body.status ?? null, body.subject ?? null, body.message ?? null, id]
+      [
+        body.name ?? null,
+        body.email ?? null,
+        body.status ?? null,
+        body.subject ?? null,
+        body.message ?? null,
+        id,
+      ]
     );
     return NextResponse.json({ ok: true });
   } catch (err) {

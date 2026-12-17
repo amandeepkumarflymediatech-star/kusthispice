@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
 import { execute, query, queryOne, withTransaction } from "@/lib/db";
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const orderNumber =
       String(body.order_number || "").trim() ||
-      `KST-${Date.now().toString().slice(-6)}`;
+      `KST-${Date.now().toString().slice(-6)}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
     const subtotal = Number(body.subtotal_inr ?? body.total_inr ?? 0);
     const discount = Number(body.discount_inr || 0);
     const shipping = Number(body.shipping_inr || 0);

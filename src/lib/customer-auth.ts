@@ -12,9 +12,15 @@ export interface CustomerSessionPayload {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET ||
-    "kusthi-spice-fallback-dev-secret-change-in-production-2026";
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 16) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET must be set (min 16 chars) in production.");
+    }
+    return new TextEncoder().encode(
+      "kusthi-spice-local-dev-only-customer-secret-do-not-use-in-prod"
+    );
+  }
   return new TextEncoder().encode(secret);
 }
 
@@ -94,9 +100,16 @@ export async function ensureCustomerTables(): Promise<void> {
       code VARCHAR(12) NOT NULL,
       expires_at DATETIME NOT NULL,
       used TINYINT(1) NOT NULL DEFAULT 0,
+      attempts INT UNSIGNED NOT NULL DEFAULT 0,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
       INDEX idx_customer_otps_email (email)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  const otpCols = await query<{ Field: string }>("SHOW COLUMNS FROM customer_otps");
+  const otpColNames = new Set(otpCols.map((c) => c.Field));
+  if (!otpColNames.has("attempts")) {
+    await execute("ALTER TABLE customer_otps ADD COLUMN attempts INT UNSIGNED NOT NULL DEFAULT 0 AFTER used");
+  }
 }

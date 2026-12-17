@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
         b.tags || null,
         b.featured_product_slugs || null,
         b.is_published ? 1 : 0,
-        b.is_published ? new Date() : null,
+        b.published_at ? new Date(b.published_at) : b.is_published ? new Date() : null,
         b.meta_title || `${b.title} | Kusthi Spice Journal`,
         b.meta_description || b.excerpt,
         b.meta_keywords || b.tags || null,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Globe2, PackageCheck, ShieldCheck } from "lucide-react";
+import { Clock, Globe2, Mail, PackageCheck, Phone, ShieldCheck } from "lucide-react";
 import { ContactFormClient } from "@/components/ContactFormClient";
 import { StoreShell } from "@/components/StoreShell";
 import { getSiteSettings } from "@/lib/queries";
@@ -17,76 +17,89 @@ export default async function ContactPage() {
   return (
     <StoreShell>
       <div className="bg-white text-[#111111]">
-        {/* Compact Header */}
-        <section className="bg-[#FAFAFA] border-b border-[#EEEEEE] py-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8A5C2E]">
-                Customer Care, Wholesale &amp; Export Desk
+        {/* Clean Minimal Header */}
+        <section className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[#111111]">
+          <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12 py-9 sm:py-11">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#777777]">
+                  <span className="h-px w-6 bg-[#111111]" />
+                  Customer Care · Wholesale · Export Desk
+                </div>
+                <h1 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#111111] leading-tight">
+                  Get in Touch With Kusthi Spice
+                </h1>
+                <p className="text-sm text-[#555555] leading-relaxed">
+                  Reach our Chennai packing desk or customer support team for order tracking, HoReCa bulk supply, festive gifting, or Australian retail partnerships.
+                </p>
               </div>
-              <h1 className="font-serif-display text-3xl sm:text-5xl font-bold text-[#17382A]">
-                Contact Kusthi Spice
-              </h1>
-              <p className="text-sm text-[#555555]">
-                Questions about an order, restaurant/HoReCa bulk supply, corporate gifting, or Australian &amp; export retail distribution? Reach our team directly below.
-              </p>
-            </div>
 
-            <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#17382A]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E5E5] px-3.5 py-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#8A5C2E]" />
-                Reply within 24 hrs
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E5E5] px-3.5 py-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#8A5C2E]" />
-                ISO 22000 &amp; HACCP
-              </span>
+              <div className="flex flex-wrap gap-2.5 text-xs">
+                <a
+                  href={`mailto:${settings.contact_email}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-white hover:border-[#111111] border border-[#E5E5E5] px-4 py-2 font-semibold text-[#111111] transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#111111]" />
+                  {settings.contact_email}
+                </a>
+                <a
+                  href={`tel:${settings.contact_phone}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-white hover:border-[#111111] border border-[#E5E5E5] px-4 py-2 font-semibold text-[#111111] transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#111111]" />
+                  {settings.contact_phone}
+                </a>
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-4 py-2 font-bold text-white">
+                  <Clock className="w-3.5 h-3.5" />
+                  Replies within 24 hrs
+                </span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Main Workspace */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-10">
+        {/* Main 2-Pane Split Contact Workspace */}
+        <section className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12 py-8 sm:py-10 space-y-10">
           <ContactFormClient settings={settings} />
 
-          {/* Detailed Support & Bulk Info Strip */}
-          <div className="border-t border-[#EEEEEE] pt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-5 space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#17382A]">
+          {/* Ruled 3-Column Service SLA Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#E5E5E5] rounded-xl bg-[#FAFAFA] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-[#E5E5E5]">
+            <div className="p-6 space-y-2">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111111]">
                 <PackageCheck className="w-4 h-4 text-[#8A5C2E]" />
                 Orders &amp; Dispatch
               </div>
               <h3 className="font-serif-display text-lg font-bold text-[#111111]">
-                Order Status &amp; Returns
+                Fast Tracking &amp; Support
               </h3>
               <p className="text-xs text-[#555555] leading-relaxed">
-                All prepaid orders ship within 24–48 business hours. Include your order number (e.g. <strong>#KST-...</strong>) in your inquiry for priority tracking help.
+                Prepaid orders dispatch within 24–48 business hours. Mention your order number (e.g. <strong>#KST-...</strong>) for immediate assistance.
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-5 space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#17382A]">
+            <div className="p-6 space-y-2">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111111]">
                 <ShieldCheck className="w-4 h-4 text-[#8A5C2E]" />
-                HoReCa &amp; Wholesale
+                HoReCa &amp; Gifting
               </div>
               <h3 className="font-serif-display text-lg font-bold text-[#111111]">
-                Restaurant &amp; Corporate Gifting
+                Bulk Kitchens &amp; Gift Boxes
               </h3>
               <p className="text-xs text-[#555555] leading-relaxed">
-                We supply commercial kitchens, caterers, and festive hamper buyers in 100g jars, 200g jars, and bulk catering packs across all 15 varieties.
+                Custom quotes for restaurants, caterers, and corporate hampers across all 15 pure ground, crushed, and masala blend SKUs.
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-5 space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#17382A]">
+            <div className="p-6 space-y-2">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111111]">
                 <Globe2 className="w-4 h-4 text-[#8A5C2E]" />
                 Export &amp; Retail Partners
               </div>
               <h3 className="font-serif-display text-lg font-bold text-[#111111]">
-                India Export &amp; Australia Hub
+                India &amp; Australia Distribution
               </h3>
               <p className="text-xs text-[#555555] leading-relaxed">
-                Exported from <strong>MEPZ-SEZ, Chennai</strong> and distributed in Melbourne via <strong>Shan And Venus Industries</strong>. Write to us for regional stockist inquiries.
+                Packed at <strong>MEPZ-SEZ Chennai</strong> (FSSAI <strong>12426998000235</strong>) and distributed across Australia via <strong>Melbourne</strong>.
               </p>
             </div>
           </div>
