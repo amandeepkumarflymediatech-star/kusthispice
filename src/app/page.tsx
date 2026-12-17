@@ -279,7 +279,135 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Section 7: Customer Reviews Strip */}
+        {/* Section 7: 3-Generation Heritage & Purity Promise Showcase */}
+        <section className="py-12 sm:py-16 bg-white border-t border-[#F0F0F0]">
+          <div className={container}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8A5C2E]">
+                  Our Heritage · Since the 1930s
+                </div>
+                <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#111111] leading-tight">
+                  Three Generations of Spice Expertise. Zero Fillers. Pure Integrity.
+                </h2>
+                <p className="text-sm text-[#555555] leading-relaxed">
+                  Beginning with grandfather <strong>Krishnaswamy Subramaniam (K.S. Maniam)</strong>—owner of Singapore&apos;s iconic <strong>Indian Coffee House (Market Street, 1970s)</strong> and <strong>K.S. Maniam Brothers Spice Factory</strong>—our family spent 80–90 years perfecting masala blends across father <strong>Shri K.S. Elangovan&apos;s Durga Restaurant (Cecil/Market St CBD)</strong> and our 1985 Defu Lane mill.
+                </p>
+                <p className="text-sm text-[#555555] leading-relaxed">
+                  Built on faith and an unbreakable vow against food fraud and starch bulking, our name <strong className="text-[#111111]">Kusthi</strong> honours India&apos;s Pehlwan wrestling &amp; <strong className="text-[#111111]">Karalakattai</strong> discipline—zero artificial colours, zero fillers, and pure nutrition worthy of our own children.
+                </p>
+                <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/about"
+                    className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-black px-7 py-2.5 text-xs font-bold text-white transition-colors"
+                  >
+                    Explore Our Heritage &amp; Purity Promise →
+                  </Link>
+                  <Link
+                    href="/about#why-kusthi"
+                    className="inline-flex items-center justify-center rounded-full border border-[#CCCCCC] hover:border-[#111111] px-5 py-2.5 text-xs font-semibold text-[#111111] transition-colors"
+                  >
+                    Why KUSTHI &amp; Karalakattai
+                  </Link>
+                  <Link
+                    href="/about#heritage-archive"
+                    className="inline-flex items-center justify-center rounded-full border border-[#CCCCCC] hover:border-[#111111] px-5 py-2.5 text-xs font-semibold text-[#111111] transition-colors"
+                  >
+                    1985 Singapore Mill Photos
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+                <Link
+                  href="/about#heritage-archive"
+                  className="group rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
+                    <img
+                      src="/images/heritage/ks-maniam-bros-23-defu-lane-1985.jpg"
+                      alt="K. S. Maniam Brothers Spice Mill Singapore 1985"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5C2E]">
+                      1985 · 23 Defu Lane, Tampines
+                    </div>
+                    <div className="text-xs font-bold text-[#111111] mt-0.5">
+                      Opening Ceremony (from Nelson Rd)
+                    </div>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/about#heritage-archive"
+                  className="group rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
+                    <img
+                      src="/images/heritage/father-krish-ks-maniam-portrait-1994.jpg"
+                      alt="Krish with father Shri K.S. Elangovan beneath founder K.S. Maniam portrait"
+                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5C2E]">
+                      Three Generations
+                    </div>
+                    <div className="text-xs font-bold text-[#111111] mt-0.5">
+                      Father, Son &amp; Founder Portrait
+                    </div>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/about#why-kusthi"
+                  className="group rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
+                    <img
+                      src="/images/heritage/traditional-pehlwan-kusthi-heritage.jpg"
+                      alt="Traditional Indian Kusthi Pehlwan wrestler holding carved gada"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5C2E]">
+                      Why the Name KUSTHI
+                    </div>
+                    <div className="text-xs font-bold text-[#111111] mt-0.5">
+                      Pehlwani Purity &amp; Strength
+                    </div>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/about#why-kusthi"
+                  className="group rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
+                    <img
+                      src="/images/heritage/karalakattai-indian-clubs-training.jpg"
+                      alt="Hand-turned wooden Karalakattai Indian clubs with turmeric and black pepper"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5C2E]">
+                      Karalakattai Discipline
+                    </div>
+                    <div className="text-xs font-bold text-[#111111] mt-0.5">
+                      Pure Food &amp; Active Living
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 8: Customer Reviews Strip */}
         {testimonials.length > 0 && (
           <section className="py-12 sm:py-16 bg-[#FAFAFA] border-t border-[#F0F0F0]">
             <div className={container}>

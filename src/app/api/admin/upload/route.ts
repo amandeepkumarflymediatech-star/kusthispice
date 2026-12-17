@@ -57,7 +57,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    const uploadDir = process.env.UPLOAD_DIR
+      ? path.resolve(process.env.UPLOAD_DIR)
+      : path.join(process.cwd(), "public", "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
 
     const urls: string[] = [];
@@ -92,7 +94,7 @@ export async function POST(req: NextRequest) {
 
       const safeName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
       await fs.writeFile(path.join(uploadDir, safeName), buffer);
-      urls.push(`/uploads/${safeName}`);
+      urls.push(`/api/uploads/${safeName}`);
     }
 
     return NextResponse.json({ url: urls[0], urls });
