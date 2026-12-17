@@ -132,8 +132,145 @@ export function AdminSettingsTab() {
           ))}
         </div>
 
+        <div className="bg-white rounded-2xl border border-[#E4DCCB] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F2ECE0] pb-3">
+            <div>
+              <h3 className="font-serif-display text-xl font-bold text-[#143322]">
+                Homepage &ldquo;Discover Your Next Favourite&rdquo; Controls
+              </h3>
+              <p className="text-xs text-[#5A665E]">
+                Customize the discovery section heading, default tab filter, product limit, and visibility.
+              </p>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-bold text-[#143322]">
+              <input
+                type="checkbox"
+                checked={(settings.home_discover_enabled ?? "true") !== "false"}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    home_discover_enabled: e.target.checked ? "true" : "false",
+                  })
+                }
+              />
+              Show Section on Homepage
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                Section Heading
+              </label>
+              <input
+                value={settings.home_discover_title || ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, home_discover_title: e.target.value })
+                }
+                placeholder="Discover Your Next Favourite"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                First Tab Label
+              </label>
+              <input
+                value={settings.home_discover_default_tab_label || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    home_discover_default_tab_label: e.target.value,
+                  })
+                }
+                placeholder="Bestsellers"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                First Tab Product Source
+              </label>
+              <select
+                value={settings.home_discover_default_filter || "bestseller"}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    home_discover_default_filter: e.target.value,
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm bg-white"
+              >
+                <option value="bestseller">Bestsellers Only</option>
+                <option value="featured">Featured Only</option>
+                <option value="all">All Active Products</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                Products Per Tab
+              </label>
+              <input
+                type="number"
+                min={4}
+                max={24}
+                value={settings.home_discover_limit || "8"}
+                onChange={(e) =>
+                  setSettings({ ...settings, home_discover_limit: e.target.value })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                View All Button Text
+              </label>
+              <input
+                value={settings.home_discover_cta_label || ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, home_discover_cta_label: e.target.value })
+                }
+                placeholder="View All"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                Showcase Banner Heading
+              </label>
+              <input
+                value={settings.home_showcase_heading || ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, home_showcase_heading: e.target.value })
+                }
+                placeholder="Grind, Roast, Savour"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#5A665E] mb-1">
+                Recipe Blog Section Heading
+              </label>
+              <input
+                value={settings.home_recipes_heading || ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, home_recipes_heading: e.target.value })
+                }
+                placeholder="Cook with Kusthi"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E4DCCB] text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
         <button type="submit" className="px-7 py-3 rounded-full btn-primary text-sm font-bold">
-          Save General Settings
+          Save General &amp; Homepage Settings
         </button>
       </form>
 

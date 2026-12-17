@@ -295,49 +295,44 @@ export function CollectionCatalogClient({
   );
 
   return (
-    <div>
-     
-
-      {/* Toolbar & Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        {/* Top Filter + Sort Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-[#E5E5E5]">
+    <div className="bg-white min-h-screen">
+      {/* Toolbar & Minimal 4-Column Product Grid */}
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+        {/* Top Filter + Count + Sort Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E5E5E5] bg-white text-xs font-semibold text-[#111111]"
+              className="lg:hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-[#E5E5E5] bg-white text-xs font-medium text-[#222222]"
             >
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="w-3.5 h-3.5" />
               Filter {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
             </button>
 
             <button
               type="button"
               onClick={() => setShowFiltersDesktop((v) => !v)}
-              className="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-semibold text-[#111111] transition-colors"
+              className="hidden lg:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-medium text-[#222222] transition-colors"
             >
-              <SlidersHorizontal className="w-4 h-4" />
-              {showFiltersDesktop ? "Hide filters" : "Show filters"}
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              {showFiltersDesktop ? "Hide filters" : "Filter"}
             </button>
-
-            <span className="text-xs sm:text-sm text-[#666666]">
-              <strong className="text-[#111111]">{filteredProducts.length}</strong>{" "}
-              {filteredProducts.length === 1 ? "product" : "products"}
-            </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <label htmlFor="collection-sort" className="text-xs text-[#666666] hidden sm:inline">
-              Sort by:
-            </label>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="text-xs sm:text-[13px] font-semibold text-[#222222]">
+              {filteredProducts.length} {filteredProducts.length === 1 ? "Product" : "Products"}
+            </span>
+
             <select
               id="collection-sort"
+              aria-label="Sort products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="px-3 py-2 rounded-lg border border-[#E5E5E5] bg-white text-xs sm:text-sm font-medium text-[#111111] outline-none focus:border-[#111111]"
+              className="px-3 py-1.5 rounded-md border border-[#E5E5E5] bg-white text-xs font-medium text-[#222222] outline-none focus:border-[#111111]"
             >
-              <option value="featured">Featured</option>
+              <option value="featured">Sort by</option>
               <option value="bestseller">Best selling</option>
               <option value="alpha_asc">Alphabetically, A-Z</option>
               <option value="alpha_desc">Alphabetically, Z-A</option>
@@ -375,12 +370,12 @@ export function CollectionCatalogClient({
               </div>
             ) : (
               <div
-                className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 ${
-                  showFiltersDesktop ? "xl:grid-cols-3" : "xl:grid-cols-4"
+                className={`grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 ${
+                  showFiltersDesktop ? "lg:grid-cols-3" : "lg:grid-cols-4"
                 }`}
               >
                 {filteredProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} variant="minimal" />
                 ))}
               </div>
             )}

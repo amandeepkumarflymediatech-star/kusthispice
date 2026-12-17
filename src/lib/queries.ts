@@ -33,6 +33,14 @@ const DEFAULT_SETTINGS: SiteSettingsMap = {
   default_meta_keywords:
     "indian spices, artisanal masala, whole spices, garam masala, gourmet seasonings, kusthi spice",
   default_og_image: "/images/hero-spices.svg",
+  home_discover_enabled: "true",
+  home_discover_title: "Discover Your Next Favourite",
+  home_discover_default_tab_label: "Bestsellers",
+  home_discover_default_filter: "bestseller",
+  home_discover_limit: "8",
+  home_discover_cta_label: "View All",
+  home_showcase_heading: "Grind, Roast, Savour",
+  home_recipes_heading: "Cook with Kusthi",
 };
 
 export async function getSiteSettings(): Promise<SiteSettingsMap> {
