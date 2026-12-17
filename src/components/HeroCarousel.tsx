@@ -86,16 +86,14 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
           <Link
             href={targetHref}
             aria-label={active.cta_label || "View featured collection"}
-            className="block relative w-full bg-[#111111] group"
+            className="block relative w-full bg-[#111111] group overflow-hidden"
           >
-            <div className="relative w-full aspect-[16/9] sm:aspect-[16/6.5] lg:aspect-[16/5.2] max-h-[540px] overflow-hidden">
-              <img
-                key={active.id}
-                src={active.image_url}
-                alt={active.subtitle || active.cta_label || "Kusthi Spice Banner"}
-                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.015]"
-              />
-            </div>
+            <img
+              key={active.id}
+              src={active.image_url}
+              alt={active.subtitle || active.cta_label || "Kusthi Spice Banner"}
+              className="block w-full h-auto max-h-[680px] object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.01]"
+            />
           </Link>
         ) : (
           /* Clickable Split Editorial Banner */

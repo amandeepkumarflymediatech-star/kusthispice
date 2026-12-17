@@ -84,7 +84,7 @@ export function AdminBannersTab() {
         <div className="rounded-xl bg-[#FAFAFA] border border-[#EEEEEE] p-3 space-y-1">
           <div className="font-bold text-[#111111]">Top Hero Banner Slider (Full Viewport Width)</div>
           <div className="text-[#555555]">
-            • <strong>Full-Bleed Image:</strong> 1920 × 624 px (cap 540 px high, keep text centered 75%)
+            • <strong>Full-Bleed Image:</strong> 1920 × 624 px (renders full-width at natural height — zero cropping)
           </div>
           <div className="text-[#555555]">
             • <strong>Editorial + Image Card:</strong> 820 × 700 px (4:3.4 inside white card)

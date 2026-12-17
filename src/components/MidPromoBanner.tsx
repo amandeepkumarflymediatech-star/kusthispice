@@ -208,16 +208,14 @@ export function MidPromoBanner({
             <Link
               href={targetHref}
               aria-label={active.cta_label || "View promotion"}
-              className="group block relative w-full"
+              className="group block relative w-full overflow-hidden"
             >
-              <div className="relative w-full aspect-[16/7] sm:aspect-[16/5.4] lg:aspect-[16/4.6] max-h-[420px] overflow-hidden">
-                <img
-                  key={active.id}
-                  src={active.image_url}
-                  alt={active.subtitle || active.cta_label || "Kusthi Spice Offer Banner"}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
-                />
-              </div>
+              <img
+                key={active.id}
+                src={active.image_url}
+                alt={active.subtitle || active.cta_label || "Kusthi Spice Offer Banner"}
+                className="block w-full h-auto max-h-[560px] object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.01]"
+              />
             </Link>
           ) : (
             <Link

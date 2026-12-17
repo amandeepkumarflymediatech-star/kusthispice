@@ -372,7 +372,7 @@ export function BannerFormPage({
               <strong className="text-[#111111]">
                 {bulkPlacement === "promo"
                   ? "1284 × 370 px (or 2568 × 740 px retina) · Grid: 1280 × 720 px"
-                  : "1920 × 624 px (max-h 540 px, keep key text centered)"}
+                  : "1920 × 624 px or 1920 × 700 px (full-width natural ratio, zero crop)"}
               </strong>
             </span>
           </div>
@@ -568,15 +568,15 @@ export function BannerFormPage({
                 <div>
                   <strong className="text-[#111111]">Recommended Size:</strong>{" "}
                   {form.placement === "hero" && form.mode === "image_only"
-                    ? "1920 × 624 px (Full-width Hero, 16:5.2 desktop / 16:9 mobile, max height 540 px)"
+                    ? "1920 × 624 px or 1920 × 700 px (Full-width Hero, scales proportionally with zero crop)"
                     : form.placement === "hero" && form.mode === "editorial"
                     ? "820 × 700 px or 800 × 800 px (4:3.4 right showcase image)"
                     : form.mode === "image_only"
-                    ? "1284 × 370 px or 2568 × 740 px retina in Slider mode (1280 × 720 px in Grid mode, max height 420 px)"
+                    ? "1284 × 370 px or 2568 × 740 px retina in Slider mode (scales proportionally with zero crop)"
                     : "600 × 480 px in Slider mode (600 × 600 px square in Grid mode)"}
                 </div>
                 <div className="text-[#777777]">
-                  Upload PNG, JPG, or WebP under 5 MB. Keep key text/offers inside the center 75% safe zone.
+                  Upload PNG, JPG, or WebP under 5 MB. Full-bleed banners display their full width and height without edge cropping.
                 </div>
               </div>
             </div>
