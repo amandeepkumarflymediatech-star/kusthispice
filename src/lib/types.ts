@@ -134,6 +134,8 @@ export interface Testimonial {
   quote: string;
   rating: number;
   product_name: string | null;
+  image_url: string | null;
+  video_url: string | null;
   is_active: number;
   sort_order: number;
 }

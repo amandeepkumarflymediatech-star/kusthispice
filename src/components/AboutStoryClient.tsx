@@ -102,10 +102,10 @@ const INITIAL_HERO_MOSAIC: HeroMosaicTile[] = [
     tag: "Market St CBD",
   },
   {
-    id: "portrait",
-    src: "/images/heritage/father-krish-ks-maniam-portrait-1994.jpg",
-    alt: "Three generations: Krish with father K.S. Elangovan beneath K.S. Maniam portrait",
-    tag: "3rd Gen · Father & Son",
+    id: "elangovan",
+    src: "/images/heritage/elangovan-spice-grinders-1985.jpg",
+    alt: "Shri K.S. Elangovan at the garlanded spice-grinding line in Singapore",
+    tag: "1985 · Shri K.S. Elangovan",
   },
 ];
 
@@ -155,9 +155,9 @@ const HERITAGE_TIMELINE: TimelineMilestone[] = [
     era: "Today · Australia & 4th Generation",
     title: "Custodians of Heritage — Zero Compromise on Purity",
     location: "Noble Park, Melbourne · Passing Heritage to the 4th Generation",
-    photo: "/images/heritage/father-krish-ks-maniam-portrait-1994.jpg",
+    photo: "/images/heritage/family-table-elangovan-1987.jpg",
     photoCaption:
-      "Three generations in one frame: Krish with father Shri K.S. Elangovan beneath founder K.S. Maniam's portrait (1994).",
+      "Family elders alongside Shri K.S. Elangovan and mother celebrating with their sons in 1987—passing this legacy to the fourth generation.",
     body: "After stepping away due to personal convictions and building a life in Australia, Krish returned to the family craft following his father's passing two years ago—with one non-negotiable condition: 100% pure, honest spices free from undeclared fillers, built for families and shared today with his children, the fourth generation.",
   },
 ];
@@ -280,16 +280,6 @@ const ARCHIVAL_PHOTOS: ArchivalPhoto[] = [
     title: "Lighting the Traditional Ceremonial Lamp",
     caption:
       "Shri K.S. Elangovan with young Krish lighting the brass lamp—honoring gratitude, discipline, and honest trade.",
-    span: "",
-    aspect: "aspect-[4/3]",
-  },
-  {
-    src: "/images/heritage/father-krish-ks-maniam-portrait-1994.jpg",
-    category: "family",
-    year: "1994 · Generational Bond",
-    title: "Father & Son Beneath Grandfather K.S. Maniam’s Portrait",
-    caption:
-      "Three generations in a single frame: Krish with father K.S. Elangovan beneath the framed portrait of founder Krishnaswamy Subramaniam (K.S. Maniam).",
     span: "",
     aspect: "aspect-[4/3]",
   },

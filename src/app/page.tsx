@@ -1,12 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Flame, Leaf, ShieldCheck, Star } from "lucide-react";
+import { Award, Flame, Leaf, ShieldCheck } from "lucide-react";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { HomeCatalogTabs } from "@/components/HomeCatalogTabs";
 import { JsonLd } from "@/components/JsonLd";
 import { MidPromoBanner } from "@/components/MidPromoBanner";
 import { ProductCard } from "@/components/ProductCard";
 import { StoreShell } from "@/components/StoreShell";
+import { TestimonialsShowcase } from "@/components/TestimonialsShowcase";
 import {
   getActiveBanners,
   getActiveCategories,
@@ -346,17 +347,17 @@ export default async function HomePage() {
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
                     <img
-                      src="/images/heritage/father-krish-ks-maniam-portrait-1994.jpg"
-                      alt="Krish with father Shri K.S. Elangovan beneath founder K.S. Maniam portrait"
+                      src="/images/heritage/elangovan-spice-grinders-1985.jpg"
+                      alt="Shri K.S. Elangovan inspecting the spice-grinding line in Singapore (1985)"
                       className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-3.5">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A5C2E]">
-                      Three Generations
+                      Second Generation
                     </div>
                     <div className="text-xs font-bold text-[#111111] mt-0.5">
-                      Father, Son &amp; Founder Portrait
+                      Shri K.S. Elangovan at the Mill
                     </div>
                   </div>
                 </Link>
@@ -407,46 +408,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Section 8: Customer Reviews Strip */}
-        {testimonials.length > 0 && (
-          <section className="py-12 sm:py-16 bg-[#FAFAFA] border-t border-[#F0F0F0]">
-            <div className={container}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {testimonials.slice(0, 4).map((t) => (
-                  <figure
-                    key={t.id}
-                    className="bg-white rounded-xl border border-[#EAEAEA] p-5 flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-3">
-                      <div
-                        className="flex items-center gap-0.5"
-                        aria-label={`${t.rating} out of 5 stars`}
-                        role="img"
-                      >
-                        {Array.from({ length: t.rating }).map((_, idx) => (
-                          <Star
-                            key={idx}
-                            className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]"
-                          />
-                        ))}
-                      </div>
-                      <blockquote className="text-xs sm:text-sm text-[#333333] leading-relaxed">
-                        “{t.quote}”
-                      </blockquote>
-                    </div>
-                    <figcaption className="pt-2 border-t border-[#F2F2F2] text-xs">
-                      <div className="font-bold text-[#111111]">{t.customer_name}</div>
-                      <div className="text-[11px] text-[#777777]">
-                        {t.customer_role}
-                        {t.product_name ? ` · ${t.product_name}` : ""}
-                      </div>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        {/* Section 8: Dynamic Customer Photo & Video Testimonials */}
+        <TestimonialsShowcase testimonials={testimonials} />
 
         {/* Section 8: Purity & Quality Credentials Strip */}
         <section className="py-12 sm:py-14 bg-white border-t border-[#EEEEEE]">

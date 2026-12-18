@@ -231,6 +231,29 @@ export async function ensureBannerPlacementColumn(): Promise<void> {
   }
 }
 
+let testimonialSchemaChecked = false;
+
+export async function ensureTestimonialMediaColumns(): Promise<void> {
+  if (testimonialSchemaChecked) return;
+  try {
+    const cols = await query<{ Field: string }>("SHOW COLUMNS FROM testimonials");
+    const colNames = new Set(cols.map((c) => c.Field));
+    if (!colNames.has("image_url")) {
+      await execute(
+        "ALTER TABLE testimonials ADD COLUMN image_url VARCHAR(500) NULL AFTER product_name"
+      );
+    }
+    if (!colNames.has("video_url")) {
+      await execute(
+        "ALTER TABLE testimonials ADD COLUMN video_url VARCHAR(500) NULL AFTER image_url"
+      );
+    }
+    testimonialSchemaChecked = true;
+  } catch {
+    // ignore if table not ready yet
+  }
+}
+
 export async function getActiveBanners(placement?: "hero" | "promo"): Promise<Banner[]> {
   try {
     await ensureBannerPlacementColumn();
@@ -254,6 +277,7 @@ export async function getActiveBanners(placement?: "hero" | "promo"): Promise<Ba
 
 export async function getActiveTestimonials(): Promise<Testimonial[]> {
   try {
+    await ensureTestimonialMediaColumns();
     return await query<Testimonial>(
       "SELECT * FROM testimonials WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
     );

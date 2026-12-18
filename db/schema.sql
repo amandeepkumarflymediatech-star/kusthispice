@@ -148,6 +148,8 @@ CREATE TABLE IF NOT EXISTS `testimonials` (
   `quote` TEXT NOT NULL,
   `rating` TINYINT UNSIGNED NOT NULL DEFAULT 5,
   `product_name` VARCHAR(140) NULL,
+  `image_url` VARCHAR(500) NULL,
+  `video_url` VARCHAR(500) NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)

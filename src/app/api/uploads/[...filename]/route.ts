@@ -10,6 +10,9 @@ const MIME_BY_EXT: Record<string, string> = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".gif": "image/gif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
 };
 
 function getUploadDir(): string {
@@ -19,7 +22,7 @@ function getUploadDir(): string {
 }
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ filename: string[] }> }
 ) {
   try {
@@ -51,12 +54,52 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    const stat = await fs.stat(targetPath);
+    const totalSize = stat.size;
+    const rangeHeader = req.headers.get("range");
+
+    if (rangeHeader && rangeHeader.startsWith("bytes=")) {
+      const [rawStart, rawEnd] = rangeHeader.replace("bytes=", "").split("-");
+      const start = Math.max(0, Number.parseInt(rawStart, 10) || 0);
+      const parsedEnd = rawEnd ? Number.parseInt(rawEnd, 10) : totalSize - 1;
+      const end = Math.min(totalSize - 1, Number.isNaN(parsedEnd) ? totalSize - 1 : parsedEnd);
+
+      if (start > end || start >= totalSize) {
+        return new NextResponse(null, {
+          status: 416,
+          headers: { "Content-Range": `bytes */${totalSize}` },
+        });
+      }
+
+      const chunkSize = end - start + 1;
+      const buffer = Buffer.alloc(chunkSize);
+      const fh = await fs.open(targetPath, "r");
+      try {
+        await fh.read(buffer, 0, chunkSize, start);
+      } finally {
+        await fh.close();
+      }
+
+      return new NextResponse(buffer, {
+        status: 206,
+        headers: {
+          "Content-Type": contentType,
+          "Content-Length": String(chunkSize),
+          "Content-Range": `bytes ${start}-${end}/${totalSize}`,
+          "Accept-Ranges": "bytes",
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+
     const data = await fs.readFile(targetPath);
     return new NextResponse(data, {
       status: 200,
       headers: {
         "Content-Type": contentType,
         "Content-Length": String(data.byteLength),
+        "Accept-Ranges": "bytes",
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
       },

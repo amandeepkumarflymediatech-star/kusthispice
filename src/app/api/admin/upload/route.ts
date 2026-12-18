@@ -5,10 +5,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
 
 const MAX_FILES = 10;
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_VIDEO_BYTES = 30 * 1024 * 1024; // 30 MB
 
-const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const ALLOWED_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+const ALLOWED_VIDEO_EXT = new Set([".mp4", ".webm", ".mov"]);
+const ALLOWED_VIDEO_MIME = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+]);
 
 function hasValidImageMagicBytes(buf: Buffer, ext: string): boolean {
   if (buf.length < 12) return false;
@@ -36,6 +44,23 @@ function hasValidImageMagicBytes(buf: Buffer, ext: string): boolean {
   return false;
 }
 
+function hasValidVideoMagicBytes(buf: Buffer, ext: string): boolean {
+  if (buf.length < 12) return false;
+  if (ext === ".mp4" || ext === ".mov") {
+    const boxType = buf.subarray(4, 8).toString("ascii");
+    return boxType === "ftyp" || boxType === "moov" || boxType === "wide" || boxType === "free";
+  }
+  if (ext === ".webm") {
+    return (
+      buf[0] === 0x1a &&
+      buf[1] === 0x45 &&
+      buf[2] === 0xdf &&
+      buf[3] === 0xa3
+    );
+  }
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
@@ -52,7 +77,7 @@ export async function POST(req: NextRequest) {
     }
     if (rawEntries.length > MAX_FILES) {
       return NextResponse.json(
-        { error: `Maximum ${MAX_FILES} images can be uploaded at once.` },
+        { error: `Maximum ${MAX_FILES} files can be uploaded at once.` },
         { status: 400 }
       );
     }
@@ -65,18 +90,25 @@ export async function POST(req: NextRequest) {
     const urls: string[] = [];
 
     for (const file of rawEntries) {
-      if (file.size > MAX_FILE_BYTES) {
+      const ext = path.extname(file.name).toLowerCase();
+      const mime = (file.type || "").toLowerCase();
+      const isImage = ALLOWED_IMAGE_EXT.has(ext) && ALLOWED_IMAGE_MIME.has(mime);
+      const isVideo = ALLOWED_VIDEO_EXT.has(ext) && ALLOWED_VIDEO_MIME.has(mime);
+
+      if (!isImage && !isVideo) {
         return NextResponse.json(
-          { error: `"${file.name}" exceeds the 5 MB limit.` },
+          {
+            error: `Unsupported file "${file.name}". Upload JPG/PNG/WebP images or MP4/WebM/MOV videos.`,
+          },
           { status: 400 }
         );
       }
 
-      const ext = path.extname(file.name).toLowerCase();
-      if (!ALLOWED_EXT.has(ext) || !ALLOWED_MIME.has(file.type.toLowerCase())) {
+      const maxAllowed = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+      if (file.size > maxAllowed) {
         return NextResponse.json(
           {
-            error: `Unsupported file "${file.name}". Only JPG, PNG, and WebP images are permitted.`,
+            error: `"${file.name}" exceeds the ${isVideo ? "30 MB video" : "5 MB image"} limit.`,
           },
           { status: 400 }
         );
@@ -85,9 +117,12 @@ export async function POST(req: NextRequest) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
-      if (!hasValidImageMagicBytes(buffer, ext)) {
+      const validMagic = isVideo
+        ? hasValidVideoMagicBytes(buffer, ext)
+        : hasValidImageMagicBytes(buffer, ext);
+      if (!validMagic) {
         return NextResponse.json(
-          { error: `Invalid or corrupted image file "${file.name}".` },
+          { error: `Invalid or corrupted media file "${file.name}".` },
           { status: 400 }
         );
       }

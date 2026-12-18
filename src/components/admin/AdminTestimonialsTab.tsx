@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import { Edit3, Film, ImageIcon, Plus, Trash2 } from "lucide-react";
 import { AdminPagination, usePagination } from "./AdminPagination";
 import { swalConfirmDelete, swalError, swalToast } from "@/lib/swal";
 import type { Testimonial } from "@/lib/types";
@@ -45,7 +45,7 @@ export function AdminTestimonialsTab() {
             Customer Testimonials ({testimonials.length})
           </h2>
           <p className="text-xs text-[#666666]">
-            Manage verified buyer reviews and quotes featured on the storefront.
+            Manage verified buyer reviews, customer photos, and review videos featured on the homepage.
           </p>
         </div>
         <Link
@@ -62,6 +62,7 @@ export function AdminTestimonialsTab() {
             <thead className="bg-[#FAFAFA] text-xs uppercase text-[#666666]">
               <tr>
                 <th className="p-3.5">Customer</th>
+                <th className="p-3.5">Media</th>
                 <th className="p-3.5">Quote</th>
                 <th className="p-3.5">Rating</th>
                 <th className="p-3.5">Status</th>
@@ -75,6 +76,32 @@ export function AdminTestimonialsTab() {
                     <div className="font-semibold text-[#111111]">{t.customer_name}</div>
                     <div className="text-[11px] text-[#666666]">
                       {t.customer_role || t.product_name || "Verified Buyer"}
+                    </div>
+                  </td>
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-2">
+                      {t.image_url ? (
+                        <img
+                          src={t.image_url}
+                          alt={t.customer_name}
+                          className="w-10 h-10 rounded-lg object-cover border border-[#E5E5E5] shrink-0"
+                        />
+                      ) : null}
+                      <div className="flex flex-col gap-1">
+                        {t.video_url && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#111111] text-[#E3B967] px-2 py-0.5 text-[10px] font-bold w-fit">
+                            <Film className="w-3 h-3" /> Video
+                          </span>
+                        )}
+                        {t.image_url && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] text-[#111111] px-2 py-0.5 text-[10px] font-semibold w-fit">
+                            <ImageIcon className="w-3 h-3" /> Photo
+                          </span>
+                        )}
+                        {!t.video_url && !t.image_url && (
+                          <span className="text-[11px] text-[#999999]">Text only</span>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="p-3.5 text-xs text-[#666666] max-w-md">{t.quote}</td>
@@ -109,7 +136,7 @@ export function AdminTestimonialsTab() {
               ))}
               {testimonials.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-sm text-[#666666]">
+                  <td colSpan={6} className="p-8 text-center text-sm text-[#666666]">
                     No testimonials yet.
                   </td>
                 </tr>

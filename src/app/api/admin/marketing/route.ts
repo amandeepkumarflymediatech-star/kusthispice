@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
 import { execute, query } from "@/lib/db";
-import { ensureBannerPlacementColumn } from "@/lib/queries";
+import {
+  ensureBannerPlacementColumn,
+  ensureTestimonialMediaColumns,
+} from "@/lib/queries";
 import type { Banner, Coupon, Testimonial } from "@/lib/types";
 
 export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
-  await ensureBannerPlacementColumn();
+  await Promise.all([
+    ensureBannerPlacementColumn(),
+    ensureTestimonialMediaColumns(),
+  ]);
 
   const [banners, coupons, testimonials] = await Promise.all([
     query<Banner>("SELECT * FROM banners ORDER BY sort_order ASC, id ASC"),
@@ -24,7 +30,10 @@ export async function POST(req: NextRequest) {
   if (auth.error) return auth.error;
 
   try {
-    await ensureBannerPlacementColumn();
+    await Promise.all([
+      ensureBannerPlacementColumn(),
+      ensureTestimonialMediaColumns(),
+    ]);
     const body = await req.json();
     if (body.kind === "banner") {
       const b = body.data;
@@ -85,14 +94,16 @@ export async function POST(req: NextRequest) {
     } else if (body.kind === "testimonial") {
       const t = body.data;
       await execute(
-        `INSERT INTO testimonials (customer_name, customer_role, quote, rating, product_name, sort_order, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO testimonials (customer_name, customer_role, quote, rating, product_name, image_url, video_url, sort_order, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           t.customer_name,
           t.customer_role || null,
           t.quote,
           Number(t.rating || 5),
           t.product_name || null,
+          t.image_url?.trim() || null,
+          t.video_url?.trim() || null,
           Number(t.sort_order || 1),
           t.is_active === false ? 0 : 1,
         ]
@@ -115,7 +126,10 @@ export async function PATCH(req: NextRequest) {
   if (auth.error) return auth.error;
 
   try {
-    await ensureBannerPlacementColumn();
+    await Promise.all([
+      ensureBannerPlacementColumn(),
+      ensureTestimonialMediaColumns(),
+    ]);
     const body = await req.json();
     const id = Number(body.id);
     if (!id) {
@@ -166,7 +180,7 @@ export async function PATCH(req: NextRequest) {
       await execute(
         `UPDATE testimonials SET
           customer_name = ?, customer_role = ?, quote = ?, rating = ?,
-          product_name = ?, sort_order = ?, is_active = ?
+          product_name = ?, image_url = ?, video_url = ?, sort_order = ?, is_active = ?
          WHERE id = ?`,
         [
           t.customer_name,
@@ -174,6 +188,8 @@ export async function PATCH(req: NextRequest) {
           t.quote,
           Number(t.rating || 5),
           t.product_name || null,
+          t.image_url?.trim() || null,
+          t.video_url?.trim() || null,
           Number(t.sort_order || 1),
           t.is_active ? 1 : 0,
           id,
